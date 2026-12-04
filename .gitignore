@@ -1,0 +1,19 @@
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Credenciales y certificados
+*.jks
+*.keystore
+key.properties
+
+# Archivos locales
+android/local.properties
+
+# Configuraciones personales
+.vscode/
+
+# Archivos compilados
+*.apk
+*.aab
