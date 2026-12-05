@@ -8,12 +8,41 @@
 *.keystore
 key.properties
 
-# Archivos locales
-android/local.properties
+# Flutter y Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
 
-# Configuraciones personales
+# Android
+android/local.properties
+android/.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# IDE y editores
+.idea/
+*.iml
+*.ipr
+*.iws
 .vscode/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+*.log
 
 # Archivos compilados
 *.apk
 *.aab
+
+# Archivos temporales
+*.tmp
+*.swp
