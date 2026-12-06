@@ -4,16 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
 
-/// Rutas por defecto del flujo de autenticación.
+/// Rutas del flujo de autenticación, compartidas con `app_router.dart`.
 ///
-/// Son valores de referencia: durante la integración con UI-001 pueden
-/// sustituirse por las rutas reales al construir [AuthRouteGuard].
+/// Coinciden con las rutas de UI-001 (`/login`, `/register`, `/home`).
 abstract final class AuthRoutes {
   static const splash = '/inicio';
   static const login = '/login';
-  static const register = '/registro';
+  static const register = '/register';
   static const changePassword = '/cambiar-clave';
-  static const home = '/';
+  static const home = '/home';
 }
 
 /// Decide la redirección de navegación según el estado de la sesión.
@@ -56,6 +55,12 @@ class AuthRouteGuard {
     // 1. Mientras se restaura la sesión al arrancar, solo la pantalla de
     //    carga es visible.
     if (restoring) {
+      return path == splash ? null : splash;
+    }
+
+    //    Si la verificación falló por un error temporal, la sesión guardada
+    //    se conserva y la pantalla de carga ofrece reintentar o cerrarla.
+    if (authState.canRetryRestore) {
       return path == splash ? null : splash;
     }
 
@@ -106,16 +111,33 @@ final authRestoringProvider = Provider<bool>((ref) {
   return ref.watch(authBootstrapProvider).isLoading;
 });
 
-/// Notifica a GoRouter (`refreshListenable`) cada vez que cambia la sesión.
+/// Notifica a GoRouter (`refreshListenable`) cuando cambia el acceso.
 class AuthRouterRefresh extends ChangeNotifier {
   void refresh() => notifyListeners();
+}
+
+/// Datos de la sesión que usa [AuthRouteGuard.redirect].
+///
+/// Solo se refresca el router cuando cambian: los demás cambios de estado
+/// (carga, errores, mensajes) no afectan al acceso, y un refresco en ese
+/// momento volvería a evaluar la ubicación anterior, deshaciendo
+/// navegaciones en curso (por ejemplo, el regreso al login tras registrarse).
+({bool authenticated, bool passwordChange, bool canRetryRestore})
+_accessSnapshot(AuthState state) {
+  return (
+    authenticated: state.isAuthenticated,
+    passwordChange:
+        state.requiresPasswordChange && (state.session?.isValid ?? false),
+    canRetryRestore: state.canRetryRestore,
+  );
 }
 
 final authRouterRefreshProvider = Provider<AuthRouterRefresh>((ref) {
   final notifier = AuthRouterRefresh();
 
   ref.listen<AuthState>(authControllerProvider, (previous, next) {
-    if (previous?.status != next.status || previous?.session != next.session) {
+    if (previous == null ||
+        _accessSnapshot(previous) != _accessSnapshot(next)) {
       notifier.refresh();
     }
   });

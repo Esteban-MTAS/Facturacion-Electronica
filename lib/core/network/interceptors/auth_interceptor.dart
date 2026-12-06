@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../config/api_config.dart';
+import '../../errors/api_exception.dart';
 import '../api_auth_mode.dart';
 
 class AuthInterceptor extends Interceptor {
@@ -104,6 +105,28 @@ class AuthInterceptor extends Interceptor {
       case ApiAuthMode.none:
         handler.next(options);
         return;
+    }
+
+    final usesMatricula =
+        mode == ApiAuthMode.matricula ||
+        (mode == ApiAuthMode.matriculaOrSession &&
+            options.extra[usedSessionKey] != true);
+
+    if (usesMatricula && matricula.isEmpty) {
+      // La APK se compiló sin `API_MATRICULA` (--dart-define-from-file).
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          message: 'Matrícula de la API no configurada.',
+          error: const ApiException(
+            message:
+                'Esta versión de la aplicación no tiene configurada la '
+                'matrícula de la API.',
+            code: 'API_NOT_CONFIGURED',
+          ),
+        ),
+      );
+      return;
     }
 
     if (authorization == null || authorization.isEmpty) {

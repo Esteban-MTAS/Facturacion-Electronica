@@ -188,7 +188,7 @@ class AuthController extends Notifier<AuthState> {
     } catch (_) {
       if (!ref.mounted) return;
 
-      _storageFailure();
+      _storageFailure(canRetryRestore: true);
       return;
     }
 
@@ -264,11 +264,11 @@ class AuthController extends Notifier<AuthState> {
       }
 
       // Error temporal (red, 429, 5xx): la sesión se conserva para reintentar.
-      _handleError(error);
+      _handleError(error, canRetryRestore: true);
     } catch (_) {
       if (!ref.mounted) return;
 
-      _unexpectedFailure();
+      _unexpectedFailure(canRetryRestore: true);
     }
   }
 
@@ -478,28 +478,31 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
-  void _storageFailure() {
-    state = const AuthState(
+  void _storageFailure({bool canRetryRestore = false}) {
+    state = AuthState(
       status: AuthStatus.failure,
       message: 'No fue posible acceder al almacenamiento seguro.',
       errorCode: 'SESSION_STORAGE_ERROR',
+      canRetryRestore: canRetryRestore,
     );
   }
 
-  void _handleError(ApiException error) {
+  void _handleError(ApiException error, {bool canRetryRestore = false}) {
     state = AuthState(
       status: AuthStatus.failure,
       message: error.message,
       errorCode: error.code,
       retryAfter: error.retryAfter,
+      canRetryRestore: canRetryRestore,
     );
   }
 
-  void _unexpectedFailure() {
-    state = const AuthState(
+  void _unexpectedFailure({bool canRetryRestore = false}) {
+    state = AuthState(
       status: AuthStatus.failure,
       message: 'Ocurrió un error inesperado.',
       errorCode: 'UNEXPECTED_ERROR',
+      canRetryRestore: canRetryRestore,
     );
   }
 

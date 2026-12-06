@@ -1,26 +1,60 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/application/auth_controller.dart';
+import '../../features/auth/application/auth_route_guard.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/password_change_required_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../shared/navigation/main_shell.dart';
 
+/// Router de la aplicación.
+///
+/// `AuthRouteGuard` decide el acceso según la sesión: restauración al
+/// arrancar, rutas protegidas, cambio obligatorio de contraseña y regreso al
+/// login tras logout, expiración o HTTP 401. `AuthRouterRefresh` vuelve a
+/// evaluar la redirección cada vez que cambia la sesión.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  const guard = AuthRouteGuard(
+    splash: AuthRoutes.splash,
+    login: AuthRoutes.login,
+    changePassword: AuthRoutes.changePassword,
+    home: AuthRoutes.home,
+    publicRoutes: {AuthRoutes.login, AuthRoutes.register},
+  );
+
   final router = GoRouter(
-    initialLocation: '/login',
+    initialLocation: AuthRoutes.splash,
+    refreshListenable: ref.read(authRouterRefreshProvider),
+    redirect: (context, state) => guard.redirect(
+      authState: ref.read(authControllerProvider),
+      restoring: ref.read(authRestoringProvider),
+      location: state.uri.toString(),
+    ),
     routes: [
       GoRoute(
-        path: '/login',
+        path: AuthRoutes.splash,
+        name: 'inicio',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AuthRoutes.login,
         name: 'login',
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
-        path: '/register',
+        path: AuthRoutes.register,
         name: 'register',
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
-        path: '/home',
+        path: AuthRoutes.changePassword,
+        name: 'cambiar-clave',
+        builder: (context, state) => const PasswordChangeRequiredScreen(),
+      ),
+      GoRoute(
+        path: AuthRoutes.home,
         name: 'home',
         builder: (context, state) => const MainShell(),
       ),

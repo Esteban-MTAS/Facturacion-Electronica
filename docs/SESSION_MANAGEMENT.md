@@ -12,9 +12,9 @@
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| La sesión persiste tras reiniciar | Cumplido (lógica) | Pruebas de restauración con un nuevo `ProviderContainer`, más la prueba real. La persistencia física en Android queda para DEV-003. |
+| La sesión persiste tras reiniciar | Cumplido (lógica y emulador) | Pruebas de restauración con un nuevo `ProviderContainer`; en el emulador, restauración desde el Android Keystore real tras cerrar la app (`integration_test`). Falta el teléfono físico (DEV-003). |
 | El logout limpia el token | Cumplido | Pruebas de cierre de sesión y de seguridad: token global, almacenamiento y marca. |
-| Un 401 regresa al login | Cumplido (lógica) | Invalidación global por HTTP 401 más `AuthRouteGuard`. Se verá en pantalla cuando se conecte con UI-001. |
+| Un 401 regresa al login | Cumplido | Invalidación global por HTTP 401 más `AuthRouteGuard`, conectados al router en DEV-003 y verificados con una prueba de widget (`test/app/app_session_integration_test.dart`). |
 | Sin token en el código | Cumplido | Auditoría SEC-005 (sección 11). |
 | Revisión por el otro integrante | Pendiente | Revisión del Pull Request por Charleny. |
 
@@ -201,36 +201,20 @@ Escenarios cubiertos:
 
 ## 13. Limitaciones
 
-- La persistencia física en el Android Keystore no se ha probado en un dispositivo. Las pruebas usan almacenamiento simulado; queda para DEV-003.
-- Las pantallas aún no están conectadas al guard ni al envoltorio de sesión (UI-001).
+- La persistencia en el Android Keystore se verificó en el emulador (Android 17) con `integration_test/android_session_test.dart`; falta verificarla en un teléfono físico (DEV-003).
 - Al reanudar solo se revisa la expiración local, no la revocación remota.
 - La revocación remota no confirmada no se reintenta una vez eliminada la sesión local (sección 10).
 
-## 14. Integración pendiente (UI-001)
+## 14. Integración con UI-001 (completada en DEV-003)
 
-No se modificaron `lib/app/app.dart` ni `lib/app/routes/app_router.dart` para evitar conflictos con la rama de Charleny. Al integrar:
+La conexión se hizo en la rama `feature/dev-003-android-apk`. Detalle en `docs/UI_INTEGRATION.md`.
 
-1. **Restauración automática y ciclo de vida:** en `app.dart`, envolver la aplicación:
-   ```dart
-   return AuthSessionScope(child: MaterialApp.router(routerConfig: router, ...));
-   ```
-2. **Rutas protegidas y regreso al login:** en `app_router.dart`:
-   ```dart
-   final guard = AuthRouteGuard(/* rutas reales de UI-001 */);
-   GoRouter(
-     refreshListenable: ref.read(authRouterRefreshProvider),
-     redirect: (context, state) => guard.redirect(
-       authState: ref.read(authControllerProvider),
-       restoring: ref.read(authRestoringProvider),
-       location: state.uri.toString(),
-     ),
-     ...
-   );
-   ```
-3. **Pantalla de carga:** la ruta `splash` se muestra mientras `authRestoringProvider` es `true`.
-4. **Cambio de contraseña obligatorio:** ruta `changePassword`. Su implementación funcional corresponde a AUTH-003.
-5. **Botón de logout:** `ref.read(authControllerProvider.notifier).logout()`. Mostrar `state.message` si `state.hasError`.
-6. **Login:** `login(correo:, clave:)`. Mostrar `state.message` y respetar `state.retryAfter` (HTTP 429).
+1. **`lib/app/app.dart`:** `AuthSessionScope` envuelve `MaterialApp.router`. Un único listener muestra los mensajes de sesión en un `ScaffoldMessenger` raíz.
+2. **`lib/app/routes/app_router.dart`:** `redirect` usa `AuthRouteGuard` y `refreshListenable` usa `authRouterRefreshProvider`. Las rutas están en `AuthRoutes`: `/inicio`, `/login`, `/register`, `/cambiar-clave` y `/home`.
+3. **Pantalla de carga (`SplashScreen`):** se muestra mientras se restaura la sesión. Si la verificación falla por un error temporal (`AuthState.canRetryRestore`), conserva la sesión guardada y ofrece Reintentar o Cerrar sesión.
+4. **Cambio obligatorio (`PasswordChangeRequiredScreen`):** bloquea la aplicación y solo permite cerrar la sesión. El formulario corresponde a AUTH-003.
+5. **Logout:** pestaña Perfil de `MainShell`, con confirmación.
+6. **`AuthRouterRefresh`** solo notifica cuando cambia el acceso (autenticado, cambio obligatorio o reintento pendiente), para no deshacer navegaciones en curso.
 
 ## 15. Uso desde otros módulos
 
