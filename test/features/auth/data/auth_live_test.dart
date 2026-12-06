@@ -8,9 +8,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:facturacion_electronica/core/constants/api_endpoints.dart';
 import 'package:facturacion_electronica/core/network/api_auth_mode.dart';
 import 'package:facturacion_electronica/core/network/api_client_provider.dart';
+import 'package:facturacion_electronica/core/storage/secure_storage_service.dart';
+import 'package:facturacion_electronica/core/storage/storage_providers.dart';
 
 import 'package:facturacion_electronica/features/auth/application/auth_controller.dart';
+import 'package:facturacion_electronica/features/auth/application/auth_providers.dart';
 import 'package:facturacion_electronica/features/auth/application/auth_state.dart';
+
+class LiveTestStorage implements SecureStorageService {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<void> write({required String key, required String value}) async {
+    _values[key] = value;
+  }
+
+  @override
+  Future<String?> read({required String key}) async {
+    return _values[key];
+  }
+
+  @override
+  Future<void> delete({required String key}) async {
+    _values.remove(key);
+  }
+}
 
 void main() {
   final enabled = Platform.environment['AUTH_TEST_ENABLED'] == '1';
@@ -24,21 +46,32 @@ void main() {
   final clave = Platform.environment['AUTH_TEST_PASSWORD'] ?? '';
 
   test(
-    'Registro y autenticación real con la API',
+    'Ciclo completo de autenticación y sesión real',
     () async {
       expect(matricula.trim().isNotEmpty, isTrue);
       expect(correo.trim().isNotEmpty, isTrue);
       expect(clave.isNotEmpty, isTrue);
 
-      final container = ProviderContainer(
-        overrides: [apiMatriculaProvider.overrideWithValue(matricula)],
-      );
+      final storage = LiveTestStorage();
 
-      final controller = container.read(authControllerProvider.notifier);
+      ProviderContainer createContainer() {
+        return ProviderContainer(
+          overrides: [
+            apiMatriculaProvider.overrideWithValue(matricula),
+            secureStorageServiceProvider.overrideWithValue(storage),
+          ],
+        );
+      }
 
-      final dio = container.read(apiClientProvider);
+      var container = createContainer();
+
+      String? issuedToken;
+
+      bool revocationVerified = false;
 
       try {
+        var controller = container.read(authControllerProvider.notifier);
+
         if (shouldRegister) {
           await controller.register(
             correo: correo,
@@ -56,12 +89,12 @@ void main() {
             reason: 'Código: ${registerState.errorCode}',
           );
 
-          expect(registerState.registeredUser, isNotNull);
-
-          debugPrint('[AUTH LIVE] Registro exitoso.');
+          debugPrint('[QA] Registro exitoso.');
         }
 
         await controller.login(correo: correo, clave: clave);
+
+        issuedToken = container.read(apiSessionTokenProvider);
 
         final loginState = container.read(authControllerProvider);
 
@@ -74,54 +107,134 @@ void main() {
         expect(loginState.session, isNotNull);
         expect(loginState.session!.isValid, isTrue);
 
-        final token = container.read(apiSessionTokenProvider);
+        expect(issuedToken != null && issuedToken.isNotEmpty, isTrue);
 
-        expect(token != null && token.isNotEmpty, isTrue);
+        debugPrint('[QA-001] Login real aprobado.');
 
-        debugPrint('[AUTH LIVE] Login exitoso.');
-        debugPrint('[AUTH LIVE] Token recibido y validado.');
+        final local = container.read(authLocalDataSourceProvider);
 
-        debugPrint(
-          '[AUTH LIVE] Cambio de clave requerido: '
-          '${loginState.requiresPasswordChange}',
+        final savedSession = await local.readSession();
+
+        expect(savedSession, isNotNull);
+        expect(savedSession!.isValid, isTrue);
+        expect(savedSession.token == issuedToken, isTrue);
+
+        debugPrint('[QA-002] Persistencia local aprobada.');
+
+        final nextContainer = createContainer();
+
+        container.dispose();
+        container = nextContainer;
+
+        controller = container.read(authControllerProvider.notifier);
+
+        expect(container.read(apiSessionTokenProvider), isNull);
+
+        expect(
+          container.read(authControllerProvider).status,
+          AuthStatus.initial,
         );
 
-        final meResponse = await dio.get<dynamic>(
-          ApiEndpoints.me,
-          options: ApiAuth.options(ApiAuthMode.session),
+        debugPrint('[QA-003] Reinicio simulado aprobado.');
+
+        await controller.restoreSession();
+
+        final restoredState = container.read(authControllerProvider);
+
+        expect(
+          restoredState.status,
+          anyOf(AuthStatus.authenticated, AuthStatus.passwordChangeRequired),
+          reason: 'Código: ${restoredState.errorCode}',
         );
 
-        expect(meResponse.statusCode, 200);
+        expect(restoredState.session, isNotNull);
+        expect(restoredState.session!.isValid, isTrue);
 
-        debugPrint('[AUTH LIVE] Usuario autenticado: HTTP 200.');
-      } on DioException catch (error) {
-        fail(
-          'Error HTTP: '
-          '${error.response?.statusCode ?? "Sin respuesta"}',
+        expect(container.read(apiSessionTokenProvider) == issuedToken, isTrue);
+
+        expect(
+          restoredState.requiresPasswordChange,
+          loginState.requiresPasswordChange,
         );
-      } finally {
+
+        debugPrint('[QA-004] Restauración y validación remota aprobadas.');
+
+        await controller.logout();
+
+        final logoutState = container.read(authControllerProvider);
+
+        expect(
+          logoutState.status,
+          AuthStatus.initial,
+          reason: 'Código: ${logoutState.errorCode}',
+        );
+
+        expect(logoutState.session, isNull);
+
+        expect(container.read(apiSessionTokenProvider), isNull);
+
+        expect(
+          await container.read(authLocalDataSourceProvider).readSession(),
+          isNull,
+        );
+
+        debugPrint('[QA-005] Cierre de sesión aprobado.');
+
+        final previousToken = issuedToken!;
+
+        container
+            .read(apiSessionTokenProvider.notifier)
+            .setToken(previousToken);
+
         try {
-          final token = container.read(apiSessionTokenProvider);
+          final dio = container.read(apiClientProvider);
 
-          if (token != null && token.isNotEmpty) {
-            final response = await dio.post<dynamic>(
-              ApiEndpoints.logout,
-              options: ApiAuth.options(ApiAuthMode.session),
-            );
-
-            expect(response.statusCode, inInclusiveRange(200, 299));
-
-            debugPrint('[AUTH LIVE] Sesión de prueba cerrada.');
-          }
-        } on DioException catch (error) {
-          fail(
-            'Error al cerrar sesión: '
-            '${error.response?.statusCode ?? "Sin respuesta"}',
+          await dio.get<dynamic>(
+            ApiEndpoints.me,
+            options: ApiAuth.options(ApiAuthMode.session),
           );
+
+          fail('El servidor continúa aceptando el token anterior.');
+        } on DioException catch (error) {
+          expect(error.response?.statusCode, 401);
+
+          revocationVerified = true;
+
+          debugPrint('[QA-006] Token anterior rechazado: HTTP 401.');
         } finally {
           container.read(apiSessionTokenProvider.notifier).clear();
+        }
 
-          container.dispose();
+        await controller.restoreSession();
+
+        final finalState = container.read(authControllerProvider);
+
+        expect(finalState.status, AuthStatus.initial);
+        expect(finalState.session, isNull);
+        expect(finalState.isAuthenticated, isFalse);
+
+        expect(container.read(apiSessionTokenProvider), isNull);
+
+        debugPrint('[QA-007] Sesión eliminada correctamente.');
+
+        debugPrint('[AUTH LIVE] Ciclo completo aprobado.');
+      } finally {
+        try {
+          if (!revocationVerified && issuedToken != null) {
+            container
+                .read(apiSessionTokenProvider.notifier)
+                .setToken(issuedToken);
+
+            await container.read(authControllerProvider.notifier).logout();
+          }
+        } finally {
+          try {
+            await container.read(authLocalDataSourceProvider).clearSession();
+          } finally {
+            container.read(apiSessionTokenProvider.notifier).clear();
+
+            container.dispose();
+          }
         }
       }
     },

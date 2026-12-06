@@ -86,6 +86,8 @@ Las pruebas reales permanecen deshabilitadas por defecto para evitar operaciones
 
 ## 10. Actividades pendientes
 
+Estado original al cerrar AUTH-001 (se conserva como registro histórico):
+
 - Integración con las interfaces gráficas.
 - Persistencia segura del token.
 - Restauración y expiración automática de sesiones.
@@ -94,8 +96,24 @@ Las pruebas reales permanecen deshabilitadas por defecto para evitar operaciones
 - Protección de rutas autenticadas.
 - Revisión por el otro integrante del equipo.
 
+Actualización tras AUTH-002 (rama `feature/auth-002-session-management`):
+
+| Actividad | Estado | Detalle |
+|---|---|---|
+| Persistencia segura del token | Implementada | `AuthLocalDataSource` sobre Flutter Secure Storage. |
+| Restauración y expiración | Implementada | `restoreSession()`, temporizador y comprobación al volver del segundo plano. |
+| Cierre de sesión | Implementado | `logout()` con revocación remota y marca de cierre pendiente. |
+| Protección de rutas | Lógica lista | `AuthRouteGuard`. La conexión con GoRouter está pendiente de UI-001. |
+| Integración con las interfaces gráficas | Pendiente | Depende de UI-001 (Charleny). |
+| Cambio y recuperación de contraseña | Pendiente | AUTH-003. |
+| Revisión por el otro integrante | Pendiente | Requerida por la tarjeta de Trello. |
+
+Detalle técnico completo: `docs/SESSION_MANAGEMENT.md`.
+
 ## 11. Conclusión
 
 La lógica interna de autenticación ha sido implementada y validada satisfactoriamente mediante pruebas automatizadas y operaciones reales contra la API del curso.
 
 La integración visual y la gestión completa del ciclo de vida de las sesiones permanecen pendientes.
+
+**Actualización AUTH-002:** la gestión del ciclo de vida de las sesiones quedó implementada y probada a nivel lógico; ver `docs/SESSION_MANAGEMENT.md`. La integración visual sigue pendiente de UI-001.

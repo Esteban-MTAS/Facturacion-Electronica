@@ -4,6 +4,8 @@ import '../../config/api_config.dart';
 import '../api_auth_mode.dart';
 
 class AuthInterceptor extends Interceptor {
+  static const String usedSessionKey = 'used_session_token';
+
   final String Function() getMatricula;
   final String? Function() getToken;
 
@@ -11,6 +13,13 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.extra[usedSessionKey] = false;
+    options.extra[ApiAuth.explicitSessionKey] = false;
+
+    // El token explícito se retira de inmediato para que no quede en
+    // `extra`, incluso si la solicitud termina rechazada.
+    final explicitToken = options.extra.remove(ApiAuth.explicitTokenKey);
+
     final baseUri = Uri.parse(ApiConfig.baseUrl);
     final requestUri = options.uri;
 
@@ -42,6 +51,17 @@ class AuthInterceptor extends Interceptor {
 
     final mode = options.extra[ApiAuth.modeKey];
 
+    if (explicitToken != null &&
+        (mode != ApiAuthMode.session || explicitToken is! String)) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          message: 'Autorización explícita no válida.',
+        ),
+      );
+      return;
+    }
+
     if (mode is! ApiAuthMode) {
       handler.reject(
         DioException(
@@ -63,11 +83,22 @@ class AuthInterceptor extends Interceptor {
         break;
 
       case ApiAuthMode.session:
-        authorization = token;
+        if (explicitToken is String) {
+          authorization = explicitToken.trim();
+          options.extra[ApiAuth.explicitSessionKey] = true;
+        } else {
+          authorization = token;
+        }
+        options.extra[usedSessionKey] = true;
         break;
 
       case ApiAuthMode.matriculaOrSession:
-        authorization = token != null && token.isNotEmpty ? token : matricula;
+        if (token != null && token.isNotEmpty) {
+          authorization = token;
+          options.extra[usedSessionKey] = true;
+        } else {
+          authorization = matricula;
+        }
         break;
 
       case ApiAuthMode.none:
