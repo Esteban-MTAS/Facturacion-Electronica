@@ -1,4 +1,4 @@
-// Pruebas en dispositivo o emulador Android (DEV-003).
+// Pruebas en dispositivo o emulador Android (DEV-003 y AUTH-003).
 //
 // Usan el almacenamiento seguro REAL (flutter_secure_storage con Android
 // Keystore). La API se sustituye por dobles: no se realizan llamadas de red
@@ -20,6 +20,7 @@ import 'package:facturacion_electronica/core/storage/storage_providers.dart';
 import 'package:facturacion_electronica/features/auth/application/auth_providers.dart';
 import 'package:facturacion_electronica/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:facturacion_electronica/features/auth/presentation/screens/login_screen.dart';
+import 'package:facturacion_electronica/features/auth/presentation/screens/password_change_required_screen.dart';
 import 'package:facturacion_electronica/features/auth/presentation/screens/splash_screen.dart';
 import 'package:facturacion_electronica/shared/navigation/main_shell.dart';
 
@@ -222,6 +223,69 @@ void main() {
 
       await close(tester, container);
     });
+  });
+
+  group('Recuperación y cambio de contraseña (AUTH-003)', () {
+    testWidgets(
+      'Clave temporal, cambio obligatorio y reinicio sin la obligación',
+      (tester) async {
+        const nueva = 'clave_nueva_simulada';
+
+        // 1. Recuperación y login con la clave temporal.
+        final repository = FakeAuthRepository()..debeCambiarClave = true;
+        final first = appContainer(repository: repository);
+        await pump(tester, first);
+
+        await tapText(tester, '¿Olvidaste tu contraseña?');
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Correo'),
+          'prueba@example.com',
+        );
+        await tapText(tester, 'Obtener clave temporal');
+        expect(find.text(fakeTemporaryPassword), findsOneWidget);
+
+        await tapText(tester, 'Entrar con la clave temporal');
+        expect(find.byType(PasswordChangeRequiredScreen), findsOneWidget);
+
+        // La sesión guardada exige el cambio y no contiene la clave temporal.
+        final beforeChange = await local.readSession();
+        expect(beforeChange?.debeCambiarClave, isTrue);
+        final rawBefore = await storage.read(
+          key: AuthLocalDataSource.sessionKey,
+        );
+        expect(rawBefore, isNot(contains(fakeTemporaryPassword)));
+
+        // 2. Cambio obligatorio.
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Nueva contraseña'),
+          nueva,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Confirmar nueva contraseña'),
+          nueva,
+        );
+        await tapText(tester, 'Guardar contraseña');
+
+        expect(find.byType(MainShell), findsOneWidget);
+        expect(repository.changeCalls, 1);
+
+        final afterChange = await local.readSession();
+        expect(afterChange?.debeCambiarClave, isFalse);
+        final rawAfter = await storage.read(
+          key: AuthLocalDataSource.sessionKey,
+        );
+        expect(rawAfter, isNot(contains(nueva)));
+        expect(rawAfter, isNot(contains(fakeTemporaryPassword)));
+
+        await close(tester, first);
+
+        // 3. Nuevo arranque: entra al inicio sin volver a pedir el cambio.
+        final second = appContainer();
+        await pump(tester, second);
+        expect(find.byType(MainShell), findsOneWidget);
+        await close(tester, second);
+      },
+    );
   });
 
   group('Configuración', () {

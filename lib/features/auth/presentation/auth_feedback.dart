@@ -11,6 +11,15 @@ String retryAfterText(int seconds) {
   return minutes == 1 ? '1 minuto' : '$minutes minutos';
 }
 
+/// Añade al [message] la espera de HTTP 429, si la hay.
+String messageWithRetry(String message, int? retryAfter) {
+  if (retryAfter != null && retryAfter > 0) {
+    return '$message Podrás reintentar en ${retryAfterText(retryAfter)}.';
+  }
+
+  return message;
+}
+
 /// Mensaje que debe mostrarse al usuario tras un cambio de estado de la
 /// sesión, o `null` si no corresponde mostrar nada.
 ///
@@ -38,13 +47,7 @@ String? authFeedbackMessage(AuthState? previous, AuthState next) {
         return null;
       }
 
-      final wait = next.retryAfter;
-
-      if (wait != null && wait > 0) {
-        return '$message Podrás reintentar en ${retryAfterText(wait)}.';
-      }
-
-      return message;
+      return messageWithRetry(message, next.retryAfter);
 
     case AuthStatus.registered:
     case AuthStatus.initial:

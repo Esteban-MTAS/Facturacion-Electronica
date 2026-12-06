@@ -3,6 +3,8 @@
 // Sustituye el almacenamiento seguro y las fuentes remotas de autenticación
 // por dobles en memoria: ninguna prueba realiza llamadas reales a la API.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:facturacion_electronica/features/auth/application/auth_providers
 import 'package:facturacion_electronica/features/auth/data/datasources/auth_session_remote_data_source.dart';
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_session.dart';
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_user.dart';
+import 'package:facturacion_electronica/features/auth/domain/entities/password_reset.dart';
 import 'package:facturacion_electronica/features/auth/domain/repositories/auth_repository.dart';
 
 import 'auth_test_doubles.dart';
@@ -56,6 +59,61 @@ class FakeAuthRepository implements AuthRepository {
     }
 
     return fakeSession(debeCambiarClave: debeCambiarClave);
+  }
+
+  // AUTH-003: recuperación y cambio de contraseña.
+
+  int resetCalls = 0;
+  ApiException? resetFailure;
+  Completer<void>? resetGate;
+
+  int changeCalls = 0;
+  ApiException? changeFailure;
+  Completer<void>? changeGate;
+  String? lastChangeToken;
+  String? lastChangeNueva;
+  String? lastChangeActual;
+
+  @override
+  Future<PasswordReset> resetPassword({required String correo}) async {
+    resetCalls++;
+
+    final gate = resetGate;
+
+    if (gate != null) {
+      await gate.future;
+    }
+
+    if (resetFailure != null) {
+      throw resetFailure!;
+    }
+
+    return const PasswordReset(
+      mensaje: 'Clave temporal generada.',
+      claveTemporal: fakeTemporaryPassword,
+    );
+  }
+
+  @override
+  Future<void> changePassword({
+    required String token,
+    required String nueva,
+    String? actual,
+  }) async {
+    changeCalls++;
+    lastChangeToken = token;
+    lastChangeNueva = nueva;
+    lastChangeActual = actual;
+
+    final gate = changeGate;
+
+    if (gate != null) {
+      await gate.future;
+    }
+
+    if (changeFailure != null) {
+      throw changeFailure!;
+    }
   }
 }
 

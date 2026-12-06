@@ -212,13 +212,23 @@ La conexión se hizo en la rama `feature/dev-003-android-apk`. Detalle en `docs/
 1. **`lib/app/app.dart`:** `AuthSessionScope` envuelve `MaterialApp.router`. Un único listener muestra los mensajes de sesión en un `ScaffoldMessenger` raíz.
 2. **`lib/app/routes/app_router.dart`:** `redirect` usa `AuthRouteGuard` y `refreshListenable` usa `authRouterRefreshProvider`. Las rutas están en `AuthRoutes`: `/inicio`, `/login`, `/register`, `/cambiar-clave` y `/home`.
 3. **Pantalla de carga (`SplashScreen`):** se muestra mientras se restaura la sesión. Si la verificación falla por un error temporal (`AuthState.canRetryRestore`), conserva la sesión guardada y ofrece Reintentar o Cerrar sesión.
-4. **Cambio obligatorio (`PasswordChangeRequiredScreen`):** bloquea la aplicación y solo permite cerrar la sesión. El formulario corresponde a AUTH-003.
+4. **Cambio obligatorio (`PasswordChangeRequiredScreen`):** bloquea la aplicación hasta cambiar la contraseña o cerrar la sesión. El formulario se implementó en AUTH-003 (`docs/PASSWORD_MANAGEMENT.md`).
 5. **Logout:** pestaña Perfil de `MainShell`, con confirmación.
 6. **`AuthRouterRefresh`** solo notifica cuando cambia el acceso (autenticado, cambio obligatorio o reintento pendiente), para no deshacer navegaciones en curso.
 
 ## 15. Uso desde otros módulos
 
 - Para consumir endpoints con sesión: `ApiAuth.options(ApiAuthMode.session)` sobre `apiClientProvider`. El token global se inyecta solo y un 401 cierra la sesión automáticamente.
-- No leer ni guardar el token directamente. No usar `ApiAuth.explicitSession()` salvo en flujos de autenticación.
+- No leer ni guardar el token directamente. No usar `ApiAuth.explicitSession()` salvo en flujos de autenticación: restauración, logout y, desde AUTH-003, `POST /auth/cambiar-clave` y su verificación con `GET /auth/me`.
+
+## 16. Sesión tras el cambio de contraseña (AUTH-003)
+
+- El cambio no pasa por `AuthStatus.loading`, así que el router no se refresca mientras se envía.
+- Tras un 200 de `/auth/cambiar-clave` se verifica la sesión con `GET /auth/me` y el token explícito:
+  - Con 200 o un error temporal, la sesión se conserva y se guarda con `debe_cambiar_clave = false`. La restauración posterior entra directamente al inicio.
+  - Con 401, se cierra en local con `SessionTerminationService.terminate(revokeRemote: false)` y se pide iniciar sesión con la nueva contraseña.
+- Un 401 del propio `/auth/cambiar-clave` no invalida la sesión de forma automática: primero se comprueba con `/auth/me`.
+- **Verificado en la API real (6 de diciembre de 2026):** la sesión se conserva tras el cambio obligatorio y tras el voluntario.
+- Detalle completo en `docs/PASSWORD_MANAGEMENT.md`.
 - Para saber si hay sesión: `ref.watch(authControllerProvider).isAuthenticated` o `.user`.
 - No llamar a `restoreSession()` manualmente fuera del arranque; usar `authBootstrapProvider`.

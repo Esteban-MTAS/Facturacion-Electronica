@@ -17,6 +17,9 @@ import 'package:facturacion_electronica/features/auth/domain/entities/auth_user.
 const fakeToken = '20240000.token_simulado';
 const fakeOldToken = '20240000.token_anterior';
 
+/// Clave temporal ficticia de `POST /auth/reset` (AUTH-003).
+const fakeTemporaryPassword = 'TmpSim42';
+
 AuthSession fakeSession({
   String token = fakeToken,
   Duration validFor = const Duration(hours: 1),

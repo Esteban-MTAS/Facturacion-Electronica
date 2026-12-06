@@ -18,6 +18,18 @@ final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
 
+/// Resultado de aplicar un cambio de contraseña confirmado por el servidor.
+enum PasswordChangeOutcome {
+  /// La sesión sigue activa y ya no exige el cambio.
+  sessionKept,
+
+  /// El servidor cerró la sesión: hay que iniciar sesión de nuevo.
+  reloginRequired,
+
+  /// La sesión cambió mientras tanto (logout, 401 o expiración).
+  sessionChanged,
+}
+
 class AuthController extends Notifier<AuthState> {
   Timer? _expirationTimer;
 
@@ -414,6 +426,126 @@ class AuthController extends Notifier<AuthState> {
     }
 
     _sessionExpired();
+  }
+
+  /// Aplica un cambio de contraseña que el servidor ya confirmó (HTTP 200 de
+  /// `POST /auth/cambiar-clave`).
+  ///
+  /// El contrato no indica si la sesión sigue siendo válida después del
+  /// cambio ni devuelve un token nuevo, así que se comprueba con
+  /// `GET /auth/me` usando el token de forma explícita:
+  /// - 200, o un error temporal (red, 429, 5xx): la sesión se conserva sin la
+  ///   obligación de cambio y se actualiza la copia guardada;
+  /// - 401: el servidor cerró la sesión; se elimina del dispositivo y se pide
+  ///   iniciar sesión con la nueva contraseña.
+  ///
+  /// Durante la comprobación el estado no cambia, para no provocar
+  /// redirecciones intermedias.
+  Future<PasswordChangeOutcome> applyPasswordChange({
+    required String token,
+  }) async {
+    final session = state.session;
+
+    if (session == null || session.token.trim() != token.trim()) {
+      return PasswordChangeOutcome.sessionChanged;
+    }
+
+    var stillValid = true;
+
+    try {
+      await ref
+          .read(authSessionRemoteDataSourceProvider)
+          .validateSession(token: session.token);
+    } on ApiException catch (error) {
+      if (error.sessionInvalid || error.statusCode == 401) {
+        stillValid = false;
+      }
+    } catch (_) {
+      // Sin respuesta concluyente: se conserva la sesión. Si el servidor la
+      // hubiera cerrado, la siguiente solicitud recibirá 401 y la
+      // invalidación global llevará al login.
+    }
+
+    if (!ref.mounted || state.session?.token != session.token) {
+      return PasswordChangeOutcome.sessionChanged;
+    }
+
+    if (!stillValid) {
+      _cancelExpirationTimer();
+      ref.read(apiSessionTokenProvider.notifier).clear();
+
+      final result = await ref
+          .read(sessionTerminationServiceProvider)
+          .terminate(
+            token: session.token,
+            expira: session.expira,
+            revokeRemote: false,
+          );
+
+      if (!ref.mounted) return PasswordChangeOutcome.reloginRequired;
+
+      if (result.cleanupIncomplete) {
+        _storageFailure();
+      } else {
+        state = const AuthState(
+          message:
+              'Contraseña actualizada. Inicia sesión con tu nueva contraseña.',
+        );
+      }
+
+      return PasswordChangeOutcome.reloginRequired;
+    }
+
+    final updated = session.withoutPasswordChange();
+
+    try {
+      await ref.read(authLocalDataSourceProvider).saveSession(updated);
+    } catch (_) {
+      // La copia guardada conserva `debe_cambiar_clave`: en el próximo
+      // arranque se volvería a pedir el cambio. No compromete la seguridad.
+      if (kDebugMode) {
+        debugPrint('[AUTH] No se pudo actualizar la sesión guardada.');
+      }
+    }
+
+    if (!ref.mounted || state.session?.token != session.token) {
+      return PasswordChangeOutcome.sessionChanged;
+    }
+
+    _activateSession(updated, message: 'Contraseña actualizada correctamente.');
+
+    return PasswordChangeOutcome.sessionKept;
+  }
+
+  /// Tras un HTTP 401 de `POST /auth/cambiar-clave`, decide si el rechazo se
+  /// debe a la sesión o a los datos enviados (por ejemplo, la contraseña
+  /// actual), comprobando la sesión con `GET /auth/me`.
+  ///
+  /// Devuelve `true` si la sesión sigue activa. Si el servidor la rechaza, se
+  /// invalida como cualquier otro 401 y el guard lleva al login.
+  Future<bool> verifySessionAfterPasswordRejection({
+    required String token,
+  }) async {
+    final session = state.session;
+
+    if (session == null || session.token.trim() != token.trim()) {
+      return false;
+    }
+
+    try {
+      await ref
+          .read(authSessionRemoteDataSourceProvider)
+          .validateSession(token: session.token);
+    } on ApiException catch (error) {
+      if (error.sessionInvalid || error.statusCode == 401) {
+        await invalidateSession(token: session.token.trim());
+        return false;
+      }
+    } catch (_) {
+      // Error temporal: no hay motivo para cerrar la sesión.
+    }
+
+    return ref.mounted && state.session?.token == session.token;
   }
 
   void _scheduleExpiration(AuthSession session) {

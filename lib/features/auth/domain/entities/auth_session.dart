@@ -16,4 +16,14 @@ class AuthSession {
   bool get isExpired => !DateTime.now().isBefore(expira);
 
   bool get isValid => token.isNotEmpty && !isExpired;
+
+  /// Misma sesión, sin la obligación de cambiar la contraseña.
+  AuthSession withoutPasswordChange() {
+    return AuthSession(
+      token: token,
+      expira: expira,
+      debeCambiarClave: false,
+      usuario: usuario,
+    );
+  }
 }

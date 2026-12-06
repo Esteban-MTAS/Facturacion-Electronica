@@ -16,7 +16,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | AUTH-001 | Esteban | Registro, login, validadores y controlador | PR #3 (enviado por error a `main`) corregido con el PR #4 → `develop`, `docs/AUTHENTICATION.md` |
 | AUTH-002 | Esteban | Persistencia, restauración, expiración, 401, logout y correcciones SEC-001 a 005 | PR #6 → `develop` (`ce6f04b`), `docs/SESSION_MANAGEMENT.md` |
 | UI-001 | Charleny | Diseño inicial: login, registro, `MainShell` y componentes compartidos | `c3321fd` en `develop` |
-| Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | Rama `feature/dev-003-android-apk`, `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
+| Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
+| AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | Rama `feature/auth-003-password-recovery`, `docs/PASSWORD_MANAGEMENT.md` |
 
 ## Decisiones técnicas
 
@@ -63,6 +64,19 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **Barra de estado:** las pantallas con fondo azul usan `SystemUiOverlayStyle.light`. El emulador mostró iconos oscuros apenas visibles.
 - **Pruebas físicas de DEV-003 pendientes** por falta de dispositivo (decisión de Esteban: no detener el desarrollo). La tarjeta no se cierra hasta ejecutarlas.
 
+### AUTH-003 (6 de diciembre de 2026)
+
+- **Contrato:** `POST /auth/reset` (matrícula, `{correo}` → `clave_temporal`, válida 1 hora y de un solo uso) y `POST /auth/cambiar-clave` (token, `{nueva, actual?}`, 200 sin esquema). El contrato no dice si la sesión sobrevive al cambio.
+- **Sesión tras el cambio:** se verifica con `GET /auth/me`. Con 200 o un error temporal se conserva; con 401 se cierra en local y se pide un nuevo login. Así la aplicación funciona con cualquiera de los dos comportamientos de la API.
+- **`cambiar-clave` con `ApiAuth.explicitSession`:** su 401 es ambiguo (contraseña actual incorrecta o sesión inválida), por eso no dispara el cierre global y se comprueba antes con `/auth/me`.
+- **Clave temporal solo en memoria**, en un controlador `autoDispose` que la descarta al salir de la pantalla. No se copia al portapapeles ni se guarda en el Keystore; la prueba en el emulador lo verifica.
+- **El cambio no pasa por `AuthStatus.loading`**, para que el router no se refresque durante el envío.
+- **Acceso al cambio voluntario:** botón provisional en la pestaña Perfil de `MainShell` hasta PER-001 (Charleny).
+- **Barra de estado de `MainShell`:** `SystemUiOverlayStyle.dark`. Las capturas de AUTH-003 mostraron que heredaba los iconos claros de las pantallas de autenticación (defecto de DEV-003).
+- **Prueba real (`auth_password_live_test.dart`) aprobada** el 6 de diciembre a las 18:42, con autorización de Esteban. La API **conserva la sesión** tras el cambio y la bitácora del portal registra las 9 llamadas. Exige `AUTH003_LIVE_ENABLED=1` además de las variables de AUTH-001.
+- **`/auth/reset` con un correo sin cuenta en la matrícula** devuelve 404 `USUARIO_NO_EXISTE`, un código que OpenAPI no declara. Los usuarios pertenecen a cada matrícula.
+- **Riesgos aceptados:** la clave temporal es visible (lo exige el mandato), sin `FLAG_SECURE`; el 404 de `/auth/reset` permite enumerar cuentas (comportamiento de la API).
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`).
@@ -72,3 +86,7 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - En PowerShell, `adb exec-out screencap -p > archivo.png` corrompe la imagen: usar `adb shell screencap` seguido de `adb pull`.
 - `flutter test integration_test` sobrescribe `app-debug.apk` con la versión de prueba: recompilar la APK antes de instalarla o compartirla.
 - Las capturas de las pruebas de widget usan una fuente de prueba en los botones; para revisar la tipografía real hay que usar el emulador o un dispositivo.
+- Antes de una prueba real, confirmar en el portal del estudiante («Usuarios») el correo exacto de la cuenta de pruebas. En AUTH-003 se perdieron 4 resets por usar correos sin cuenta: el de AUTH-001 tiene un dígito de más. La pestaña «Llamadas al API» sirve como evidencia de la bitácora.
+- Cada pantalla con fondo propio debe fijar su `SystemUiOverlayStyle`: si no, hereda el de la pantalla anterior.
+- En las pruebas de widget, tras `context.push`, `currentConfiguration.uri` informa la ruta base: hay que comprobar la pantalla visible.
+- Un `SnackBar` que debe sobrevivir a una redirección se muestra con el `ScaffoldMessenger` capturado antes del `await`.

@@ -144,7 +144,7 @@ flutter test integration_test -d emulator-5554
 
 Con un teléfono, se usa su identificador de `flutter devices` en lugar de `emulator-5554`.
 
-Son **6 pruebas**; la tercera recorre dos escenarios (restauración y logout):
+Son **7 pruebas** (6 de DEV-003 y 1 de AUTH-003); la tercera recorre dos escenarios (restauración y logout):
 
 | # | Prueba (`testWidgets`) | Escenarios que cubre |
 |---|---|---|
@@ -153,7 +153,8 @@ Son **6 pruebas**; la tercera recorre dos escenarios (restauración y logout):
 | 3 | Login, cierre de la app y restauración | Login → nuevo arranque restaura sin credenciales → logout con confirmación borra el token → nuevo arranque muestra el login |
 | 4 | Sin conexión conserva la sesión y permite reintentar | Restauración sin red: la sesión sigue guardada y «Reintentar» entra al inicio |
 | 5 | Una sesión rechazada (401) se elimina del Keystore | 401 al restaurar: borrado del almacenamiento y login |
-| 6 | Sin matrícula avisa y no envía la solicitud | `API_NOT_CONFIGURED` sin solicitud de red |
+| 6 | Clave temporal, cambio obligatorio y reinicio sin la obligación (AUTH-003) | Recuperación → login con la clave temporal → cambio obligatorio → el Keystore guarda `debe_cambiar_clave = false` y no contiene ni la clave temporal ni la nueva contraseña → nuevo arranque entra al inicio |
+| 7 | Sin matrícula avisa y no envía la solicitud | `API_NOT_CONFIGURED` sin solicitud de red |
 
 **Importante:** `flutter test integration_test` sustituye `build\app\outputs\flutter-apk\app-debug.apk` por la versión de prueba. Después hay que volver a ejecutar `flutter build apk --debug ...` antes de instalar o compartir la APK.
 
@@ -162,6 +163,8 @@ Son **6 pruebas**; la tercera recorre dos escenarios (restauración y logout):
 Entorno: emulador `Pixel_7_Pro`, Android 17 (API 37), APK de depuración compilada **sin `--dart-define-from-file`**, es decir, sin matrícula. Todas las pruebas usan la API simulada o ninguna llamada de red; **ninguna se ejecutó contra la API real**.
 
 La batería de `integration_test` se repitió sobre el código final, después de la corrección de la barra de estado: 6 de 6 aprobadas. La APK se recompiló después de esa ejecución, se reinstaló y se comprobaron los iconos claros.
+
+**AUTH-003 (6 de diciembre de 2026):** con la prueba nueva, 7 de 7 aprobadas sobre el código final. Las capturas del flujo detectaron que `MainShell` heredaba los iconos claros de la barra de estado; se corrigió con iconos oscuros y se volvió a verificar. La APK se recompiló después (unos 245 MB).
 
 | Verificación | Resultado |
 |---|---|

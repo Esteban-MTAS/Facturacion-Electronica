@@ -57,12 +57,14 @@ No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 ### HTTP
 
 - Usar siempre `apiClientProvider` con `ApiAuth.options(ApiAuthMode.x)`. La cabecera `Authorization` lleva la credencial sin `Bearer`.
-- `ApiAuth.explicitSession(token)` se reserva para los flujos de autenticación (restauración y logout).
+- `ApiAuth.explicitSession(token)` se reserva para los flujos de autenticación: restauración, logout y `POST /auth/cambiar-clave` con su verificación (`GET /auth/me`).
 - No desactivar el control de destino, el bloqueo por 429 ni el registro seguro.
 
 ### Sesión
 
-- Ver `docs/SESSION_MANAGEMENT.md`.
+- Ver `docs/SESSION_MANAGEMENT.md` y, para la contraseña, `docs/PASSWORD_MANAGEMENT.md`.
+- Las rutas de acceso están en `AuthRoutes` y las decide `AuthRouteGuard`: `/recuperar-clave` (pública), `/cambiar-clave` (obligatorio) y `/cuenta/cambiar-clave` (voluntario).
+- La prueba real de AUTH-003 cambia la contraseña de la cuenta de pruebas: solo con `AUTH003_LIVE_ENABLED=1` y la autorización expresa de Esteban.
 - Controlador: `authControllerProvider`. Token global: `apiSessionTokenProvider`, que solo contiene tokens validados.
 
 ## API: reglas de consumo
