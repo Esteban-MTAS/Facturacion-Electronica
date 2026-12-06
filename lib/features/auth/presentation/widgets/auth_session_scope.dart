@@ -10,12 +10,7 @@ import '../../application/auth_route_guard.dart';
 /// - Lanza la restauración automática de la sesión al montarse.
 /// - Revisa la expiración cuando la aplicación vuelve del segundo plano.
 ///
-/// Integración pendiente (UI-001): envolver `MaterialApp.router` en
-/// `lib/app/app.dart`:
-///
-/// ```dart
-/// return AuthSessionScope(child: MaterialApp.router(...));
-/// ```
+/// Envuelve `MaterialApp.router` en `lib/app/app.dart`.
 class AuthSessionScope extends ConsumerStatefulWidget {
   final Widget child;
 

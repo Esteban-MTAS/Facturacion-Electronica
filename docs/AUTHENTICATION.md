@@ -103,8 +103,8 @@ Actualización tras AUTH-002 (rama `feature/auth-002-session-management`):
 | Persistencia segura del token | Implementada | `AuthLocalDataSource` sobre Flutter Secure Storage. |
 | Restauración y expiración | Implementada | `restoreSession()`, temporizador y comprobación al volver del segundo plano. |
 | Cierre de sesión | Implementado | `logout()` con revocación remota y marca de cierre pendiente. |
-| Protección de rutas | Lógica lista | `AuthRouteGuard`. La conexión con GoRouter está pendiente de UI-001. |
-| Integración con las interfaces gráficas | Pendiente | Depende de UI-001 (Charleny). |
+| Protección de rutas | Implementada | `AuthRouteGuard` conectado a GoRouter (DEV-003, `docs/UI_INTEGRATION.md`). |
+| Integración con las interfaces gráficas | Implementada | Pantallas de UI-001 conectadas en DEV-003; ver `docs/UI_INTEGRATION.md`. |
 | Cambio y recuperación de contraseña | Pendiente | AUTH-003. |
 | Revisión por el otro integrante | Pendiente | Requerida por la tarjeta de Trello. |
 
@@ -116,4 +116,4 @@ La lógica interna de autenticación ha sido implementada y validada satisfactor
 
 La integración visual y la gestión completa del ciclo de vida de las sesiones permanecen pendientes.
 
-**Actualización AUTH-002:** la gestión del ciclo de vida de las sesiones quedó implementada y probada a nivel lógico; ver `docs/SESSION_MANAGEMENT.md`. La integración visual sigue pendiente de UI-001.
+**Actualización AUTH-002:** la gestión del ciclo de vida de las sesiones quedó implementada y probada a nivel lógico; ver `docs/SESSION_MANAGEMENT.md`. La integración visual con UI-001 se completó en DEV-003 (`docs/UI_INTEGRATION.md`).

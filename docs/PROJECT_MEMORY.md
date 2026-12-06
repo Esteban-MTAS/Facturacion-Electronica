@@ -14,7 +14,9 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | ARC-001 | Esteban | Arquitectura Feature-First, Riverpod y GoRouter | PR #1 → `develop`, `docs/ARCHITECTURE.md` |
 | API-001 | Esteban | Cliente Dio y contratos de la API | PR #2 → `develop`, `docs/API_CONTRACTS.md` |
 | AUTH-001 | Esteban | Registro, login, validadores y controlador | PR #3 (enviado por error a `main`) corregido con el PR #4 → `develop`, `docs/AUTHENTICATION.md` |
-| AUTH-002 | Esteban | Persistencia, restauración, expiración, 401, logout y correcciones SEC-001 a 005 | Rama `feature/auth-002-session-management`, `docs/SESSION_MANAGEMENT.md` |
+| AUTH-002 | Esteban | Persistencia, restauración, expiración, 401, logout y correcciones SEC-001 a 005 | PR #6 → `develop` (`ce6f04b`), `docs/SESSION_MANAGEMENT.md` |
+| UI-001 | Charleny | Diseño inicial: login, registro, `MainShell` y componentes compartidos | `c3321fd` en `develop` |
+| Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | Rama `feature/dev-003-android-apk`, `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
 
 ## Decisiones técnicas
 
@@ -45,7 +47,28 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **Contrato:** `GET /auth/me` no define esquema en OpenAPI; solo se comprueba el código 200.
 - **Riverpod 3:** un `FutureProvider` no puede modificar otros providers durante su construcción, por eso el bootstrap cede el control antes de restaurar.
 
+### Integración UI-001 y DEV-003 (6 de diciembre de 2026)
+
+- **El guard decide toda la navegación de acceso.** Las pantallas no navegan según la sesión; la única excepción es volver al login tras un registro correcto.
+- **Un único listener de mensajes** en `FacturacionApp`, con un `ScaffoldMessenger` raíz. Así se eliminaron los avisos duplicados del registro y los mensajes de expiración siguen visibles tras la redirección.
+- **`AuthRouterRefresh` solo notifica cambios de acceso** (autenticado, cambio obligatorio, reintento pendiente). Refrescar en cada cambio de estado hacía que GoRouter reevaluara la ubicación anterior y deshacía el `pop()` del registro.
+- **Restauración sin conexión** (`AuthState.canRetryRestore`): ante errores temporales se conserva la sesión y la pantalla de carga ofrece reintentar o cerrar sesión, en lugar de enviar al login a un usuario con sesión válida.
+- **`API_NOT_CONFIGURED`:** sin `API_MATRICULA`, el interceptor rechaza la solicitud antes de enviarla y muestra un aviso explícito.
+- **Matrícula en compilación:** `.env` (ignorado por Git) con `--dart-define-from-file`. Queda embebida en la APK, que por eso no se distribuye fuera del equipo.
+- **Identidad visual de Charleny conservada.** Los cambios se limitan a usabilidad, accesibilidad y adaptación (`AuthFormLayout`; parámetros opcionales en `AppTextField`).
+- No se implementaron AUTH-003 ni PER-001. La pestaña Perfil y `/cambiar-clave` son provisionales y solo permiten cerrar la sesión.
+- `PlaceholderScreen` (ARC-001) se eliminó por estar sin uso.
+- **Pruebas en Android sin teléfono:** se añadió `integration_test` (paquete del SDK de Flutter; `pubspec.lock` solo ganó entradas). `integration_test/android_session_test.dart` valida el Android Keystore real con la API simulada: 6 pruebas, la tercera cubre restauración y logout. En el emulador, 6 de 6 aprobadas sobre el código final.
+- **Auditoría de preintegración (6 de diciembre de 2026):** aprobada. Rama sin commits propios (igual que `develop`, `ce6f04b`); 33 archivos, todos de la integración, AUTH-002 y DEV-003; sin cambios en módulos de Charleny (`clients`, `products`, `profile`, `invoices`…); `.env` ignorado y no rastreado; sin credenciales en los cambios. Solo se corrigieron datos de la documentación (tamaño de la APK, estado de `.env`, comando de capturas).
+- **Barra de estado:** las pantallas con fondo azul usan `SystemUiOverlayStyle.light`. El emulador mostró iconos oscuros apenas visibles.
+- **Pruebas físicas de DEV-003 pendientes** por falta de dispositivo (decisión de Esteban: no detener el desarrollo). La tarjeta no se cierra hasta ejecutarlas.
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`).
 - El tablero de Trello es privado: hay que iniciar sesión en el navegador integrado para consultarlo.
+- La rama de trabajo se crea una vez; para volver a ella se usa `git checkout <rama>` sin `-b`.
+- En este equipo el emulador `Pixel_7_Pro` solo arranca con `-gpu swiftshader_indirect -no-snapshot-load` (unos 54 s); con la GPU automática se queda en `offline`.
+- En PowerShell, `adb exec-out screencap -p > archivo.png` corrompe la imagen: usar `adb shell screencap` seguido de `adb pull`.
+- `flutter test integration_test` sobrescribe `app-debug.apk` con la versión de prueba: recompilar la APK antes de instalarla o compartirla.
+- Las capturas de las pruebas de widget usan una fuente de prueba en los botones; para revisar la tipografía real hay que usar el emulador o un dispositivo.

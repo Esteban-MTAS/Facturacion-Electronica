@@ -1,13 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:facturacion_electronica/app/app.dart';
+import 'support/app_test_harness.dart';
 
 void main() {
-  testWidgets('La aplicación inicia correctamente', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: FacturacionApp()));
-    await tester.pumpAndSettle();
+  testWidgets('La aplicación inicia correctamente', (
+    WidgetTester tester,
+  ) async {
+    final app = AppTestHarness();
+
+    await app.pumpApp(tester);
 
     expect(find.text('Iniciar sesión'), findsOneWidget);
+
+    await app.dispose(tester);
   });
 }
