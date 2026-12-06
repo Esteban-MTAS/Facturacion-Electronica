@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_theme.dart';
 import 'routes/app_router.dart';
 
 class FacturacionApp extends ConsumerWidget {
@@ -13,6 +14,7 @@ class FacturacionApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Facturación Electrónica',
       debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
       routerConfig: router,
     );
   }
