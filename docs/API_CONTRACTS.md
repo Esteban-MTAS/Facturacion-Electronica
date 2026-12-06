@@ -1,0 +1,131 @@
+# API-001 — Contratos e infraestructura HTTP
+
+## 1. Objetivo
+
+Establecer una infraestructura centralizada, segura y reutilizable para la comunicación entre la aplicación móvil de facturación electrónica y la API de práctica del ITLA.
+
+## 2. Información de la API
+
+- URL base: https://factura.ia3x.com/apix
+- Documentación: https://factura.ia3x.com/apix/docs
+- Versión del contrato: 1.5.0
+- Especificación: OpenAPI 3.0.3
+- Ambiente: DGII TesteCF.
+- Cliente HTTP: Dio 5.11.1.
+- Gestión de dependencias: Riverpod.
+
+## 3. Arquitectura
+
+La infraestructura HTTP se encuentra centralizada dentro de `lib/core`.
+
+| Archivo | Responsabilidad |
+|---|---|
+| api_config.dart | Configuración general y tiempos de espera. |
+| api_endpoints.dart | Centralización de rutas. |
+| api_client.dart | Creación y configuración de Dio. |
+| api_auth_mode.dart | Modalidades de autenticación. |
+| api_client_provider.dart | Integración con Riverpod. |
+| auth_interceptor.dart | Administración del encabezado Authorization. |
+| api_error_interceptor.dart | Procesamiento de errores y límites de solicitudes. |
+| api_error_handler.dart | Transformación de errores HTTP. |
+| api_exception.dart | Representación estructurada de excepciones. |
+| logging_interceptor.dart | Registro seguro de solicitudes. |
+
+## 4. Autenticación
+
+La API utiliza el encabezado Authorization sin requerir el prefijo Bearer.
+
+Se contemplan cuatro modalidades:
+
+- matricula: autenticación mediante matrícula.
+- session: autenticación mediante token de sesión.
+- matriculaOrSession: admite cualquiera de las dos modalidades.
+- none: solicitud pública sin autenticación.
+
+Cada solicitud debe declarar explícitamente su modalidad de autenticación.
+
+## 5. Contratos principales
+
+| Método | Endpoint | Autenticación |
+|---|---|---|
+| POST | /usuarios | Matrícula |
+| POST | /auth/login | Matrícula |
+| POST | /auth/reset | Matrícula |
+| GET | /auth/me | Token |
+| POST | /auth/cambiar-clave | Token |
+| POST | /auth/logout | Token |
+| GET | /clientes | Token |
+| GET | /productos | Token |
+| GET | /facturas | Token |
+| POST | /facturas | Token |
+| POST | /facturas/calcular | Matrícula o token |
+| GET | /estadisticas | Token |
+| GET | /catalogos | Matrícula o token |
+| GET | /noticias | Matrícula |
+| GET | /videos | Matrícula |
+| GET | /foro/preguntas | Matrícula |
+
+El inventario ampliado de rutas se encuentra en api_endpoints.dart. La especificación OpenAPI oficial prevalece ante cualquier diferencia.
+
+## 6. Configuración HTTP
+
+- Tiempo de conexión: 15 segundos.
+- Tiempo de envío: 60 segundos.
+- Tiempo de respuesta: 60 segundos.
+- Intervalo recomendado de consulta del estado DGII: 3 segundos.
+- Redirecciones automáticas: deshabilitadas.
+- Reintentos automáticos: deshabilitados.
+
+Los tiempos de espera del cliente son decisiones técnicas del proyecto.
+
+## 7. Manejo de errores
+
+Las excepciones HTTP se representan mediante ApiException.
+
+La infraestructura contempla errores de autenticación, permisos, validación, recursos inexistentes, conflictos, límites de solicitudes, errores del servidor y problemas de conectividad.
+
+Ante HTTP 429, se interpreta Retry-After y reintentar_en, utilizando el mayor valor disponible. Si no existe un tiempo válido, se establece una espera de 60 segundos.
+
+El bloqueo temporal se aplica a la instancia compartida del cliente.
+
+## 8. Seguridad
+
+- No almacenar credenciales directamente en el código fuente.
+- No registrar matrículas, contraseñas ni tokens.
+- No registrar cuerpos, encabezados, URLs ni parámetros de solicitudes.
+- Restringir las solicitudes del cliente al origen y ruta base autorizados.
+- Habilitar registros únicamente en modo de desarrollo.
+- No realizar reintentos automáticos de emisión de facturas.
+
+Durante API-001, el token se administra en memoria. Su persistencia segura y la gestión completa de sesiones quedan pendientes para las tareas de autenticación.
+
+## 9. Pruebas automatizadas
+
+Las pruebas locales utilizan un adaptador HTTP simulado para verificar autenticación, seguridad, manejo de errores, límites de solicitudes, integración con Riverpod y registros HTTP.
+
+Para ejecutar las pruebas locales:
+
+`flutter test --reporter expanded`
+
+Para habilitar la prueba real, definir temporalmente la variable de entorno API_TEST_MATRICULA y ejecutar:
+
+`flutter test test/core/network/api_live_test.dart --reporter expanded`
+
+La prueba real permanece deshabilitada cuando dicha variable no está definida.
+
+## 10. Evidencia de validación
+
+Fecha: 5 de diciembre de 2026.
+
+- Pruebas locales aprobadas: 15 de 15.
+- Pruebas de conectividad real aprobadas: 1 de 1.
+- Endpoint verificado: GET /catalogos/tasas_itbis.
+- Código de respuesta: HTTP 200.
+- Registros recibidos: 3.
+- Emisión de facturas durante las pruebas: ninguna.
+
+## 11. Limitaciones y próximos pasos
+
+La conectividad real ha sido validada mediante autenticación por matrícula. Todavía no se ha validado un inicio de sesión real ni la emisión de facturas electrónicas.
+
+La autenticación de usuarios, persistencia segura de sesiones e implementación de los módulos funcionales corresponden a las siguientes tareas del proyecto.
