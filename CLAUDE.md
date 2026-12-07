@@ -78,6 +78,16 @@ No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 - Ver `docs/LOCATION_MODULE.md`. Las facturas llevan la ubicación real del teléfono: no inventar ni fijar coordenadas.
 - FAC-003 obtiene la ubicación con `ref.read(locationControllerProvider.notifier).obtain()` justo antes de emitir y no envía la factura si devuelve `null`. Los campos salen de `toRequestFields()`.
 - En las pruebas, usar los dobles de `test/support/location_test_doubles.dart`. No registrar coordenadas en los logs.
+- La tarjeta de ubicación vive en el formulario de factura (FAC-001); ya no hay pantalla de comprobación aparte.
+
+### Facturas (FAC-001)
+
+- Ver `docs/INVOICE_FORM.md`. Ruta `/facturas/nueva` (`InvoiceRoutes`); controlador `invoiceFormControllerProvider` (autoDispose); catálogos `invoiceCatalogsProvider`.
+- Montos en centavos y cantidades en centésimas (`int`). Usar `InvoiceCalculator`; no calcular con `double`.
+- El teléfono calcula y `POST /facturas/calcular` confirma; si difieren, mandan los montos de la API.
+- FAC-003 emite con `InvoiceRequest.issue(draft)` más `toRequestFields()` de la ubicación, solo si `readyToIssue`.
+- Cliente y productos escritos a mano hasta CLI-001 y PRO-001 (Charleny); no tocar `clients` ni `products`.
+- En las pruebas, usar los dobles de `test/support/invoice_test_doubles.dart`.
 
 ## API: reglas de consumo
 

@@ -9,8 +9,8 @@ import '../../features/auth/presentation/screens/password_change_required_screen
 import '../../features/auth/presentation/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/location/presentation/location_routes.dart';
-import '../../features/location/presentation/screens/location_check_screen.dart';
+import '../../features/invoices/presentation/invoice_routes.dart';
+import '../../features/invoices/presentation/screens/invoice_form_screen.dart';
 import '../../features/videos/presentation/screens/video_player_screen.dart';
 import '../../features/videos/presentation/screens/videos_screen.dart';
 import '../../features/videos/presentation/video_routes.dart';
@@ -96,11 +96,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // FAC-002: comprobación de la ubicación (ruta protegida).
+      // FAC-001: formulario de factura con la ubicación de FAC-002 (ruta
+      // protegida).
       GoRoute(
-        path: LocationRoutes.check,
-        name: 'ubicacion',
-        builder: (context, state) => const LocationCheckScreen(),
+        path: InvoiceRoutes.newInvoice,
+        name: 'nueva-factura',
+        builder: (context, state) => const InvoiceFormScreen(),
       ),
     ],
   );

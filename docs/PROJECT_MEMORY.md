@@ -19,7 +19,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
 | AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
 | COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main`) corregido con el PR #10 → `develop` (`c5da124`), ambos del 7 de diciembre. `docs/VIDEO_MODULE.md` |
-| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Commit `5f9a814`. PR #11 (enviado por error a `main` y fusionado el 7 de diciembre), que se corrige con un PR hacia `develop`. `docs/LOCATION_MODULE.md` |
+| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Commit `5f9a814`. PR #11 (enviado por error a `main`) corregido con el PR #12 → `develop` (`470f276`), ambos del 7 de diciembre. `docs/LOCATION_MODULE.md` |
+| FAC-001 (parte 1) | Esteban (con Claude) | Formulario 31/32 con cliente y productos escritos a mano, cálculo exacto, comprobación con `POST /facturas/calcular` y catálogos | Rama `feature/fac-001-invoice-form`, PR pendiente. `docs/INVOICE_FORM.md` |
 
 ## Decisiones técnicas
 
@@ -113,6 +114,21 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **Acceso provisional** desde el marcador de la pestaña Facturas hasta FAC-001.
 - **Tablero (consulta del 7 de diciembre):** FAC-001 depende de CLI-001 y PRO-001 (Charleny); FAC-002 de DEV-003 y FAC-001; FAC-003 de FAC-001 y FAC-002; DASH-001 de API-001 y FAC-003. Por eso FAC-002 se entrega como módulo independiente.
 
+### FAC-001, parte 1 (7 de diciembre de 2026)
+
+- **Alcance:** Trello pone FAC-001 detrás de CLI-001 y PRO-001 (Charleny), pero el contrato permite escribir el cliente (`rnc_receptor`, `razon_social_receptor`) y los productos (`descripcion` + `precio_unitario`). La parte 1 se hace así; la selección de los catálogos (`cliente_id`, `producto_id`) queda para la parte 2. No se tocó `clients` ni `products`.
+- **Reglas comprobadas con 9 llamadas reales** (`GET /catalogos` y 8 `POST /facturas/calcular`, ninguna emisión):
+  - `descuento` es un monto de la línea.
+  - El subtotal de la línea se redondea al centavo y el ITBIS sale del subtotal ya redondeado.
+  - `calcular` no valida la razón social de la 31; avisa si falta el RNC (31, o 32 desde RD$250,000).
+  - 422 para cantidad ≤ 0 o descuento mayor que el monto.
+- **Montos en enteros** (centavos y centésimas): el cálculo del teléfono coincide al centavo con la API.
+- **El teléfono calcula y la API confirma** tras 800 ms sin cambios. Las respuestas de un estado anterior se descartan. Sin reintentos automáticos. Si difieren, mandan los montos de la API.
+- **Catálogos de `GET /catalogos`**, como pide el mandato. Se cargan una vez por sesión de la app.
+- **La pantalla de comprobación de FAC-002 se eliminó:** la tarjeta de ubicación está en el formulario y las pruebas de ubicación entran por «Nueva factura».
+- **Para FAC-003:** `InvoiceRequest.issue(draft)` y `readyToIssue`.
+- **Evidencia:** 334 pruebas en el PC (58 nuevas), prueba real de `calcular` sin diferencias (total 180.28) y pruebas en el emulador (formulario y ubicación) con 7 capturas en `build/evidencias/fac-001/`. Los fallos del emulador se debieron a la sobrecarga de la PC, no al código (`docs/INVOICE_FORM.md` §9).
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
@@ -129,3 +145,6 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Desde Git Bash, `adb pull /sdcard/...` necesita `MSYS_NO_PATHCONV=1`; sin eso la ruta del dispositivo se convierte en una de Windows y no se guarda nada.
 - Python con `-I` ignora `PYTHONIOENCODING`: para texto con emojis hay que escribir en un archivo UTF-8, no en la consola.
 - Las pantallas con WebView no admiten `pumpAndSettle` en `integration_test`: avanzar fotogramas hasta que aparezca el elemento (`pumpUntil`).
+- Antes de usar el emulador, revisar la memoria de la PC: con casi toda comprometida, Gradle tardó 77 min, el sistema Android del emulador se cayó y aparecieron ANR que tapan las capturas. Arrancar el emulador con `-memory 2048` y repetir solo cuando se haya estabilizado. Revisar siempre las capturas: en un emulador lento pueden salir tarde o con un diálogo encima.
+- `fake_async` no es una dependencia directa: para probar temporizadores de un controlador se usa `testWidgets` y `tester.pump(duración)`, que avanza un reloj simulado. Hay que liberar el `ProviderContainer` dentro de la prueba para que no queden temporizadores pendientes.
+- Antes de implementar un cálculo de la API, comprobar con pocas llamadas reales cómo redondea y qué significa cada campo: el contrato no dice si `descuento` es monto o porcentaje.

@@ -10,10 +10,10 @@ Responsable: Esteban. Rama: `feature/fac-002-gps` (base `develop`, `c5da124`).
 | No se inventan coordenadas | ✅ | Solo lecturas nuevas del GPS; sin coordenadas fijas ni última posición conocida; se rechazan las simuladas y las imposibles |
 | Errores claros | ✅ | GPS apagado, permiso rechazado o bloqueado, tiempo agotado, ubicación simulada, coordenadas no válidas y error de la plataforma, cada uno con su mensaje y su acción |
 | Emisión bloqueada si falta la ubicación | ⏳ Preparado | `LocationController.obtain()` devuelve `null` sin ubicación; FAC-003 no debe enviar la factura en ese caso (§5) |
-| Evidencia (PR, captura o prueba) | ✅ / ⏳ | Pruebas y capturas. PR #11, fusionado por error en `main`; falta el PR de corrección hacia `develop` |
+| Evidencia (PR, captura o prueba) | ✅ | Pruebas y capturas. PR #11 (fusionado por error en `main`) y PR #12 hacia `develop` (`470f276`) |
 | Revisión cruzada | ⏳ | Pendiente (Charleny) |
 
-Dependencias de la tarjeta: DEV-003 (completada) y FAC-001 (pendiente, depende de CLI-001 y PRO-001). Por eso el módulo se entrega independiente y con una pantalla de comprobación provisional; la integración en el formulario queda para FAC-001.
+Dependencias de la tarjeta: DEV-003 (completada) y FAC-001. El módulo se entregó independiente, con una pantalla de comprobación provisional; desde FAC-001 la tarjeta de ubicación está en el formulario de factura y esa pantalla se eliminó.
 
 ## 2. Requisitos
 
@@ -57,9 +57,7 @@ lib/features/location/
 │   ├── location_providers.dart          locationServiceProvider, locationClockProvider
 │   └── location_controller.dart         locationControllerProvider (autoDispose)
 └── presentation/
-    ├── location_routes.dart             /ubicacion
-    ├── widgets/location_status_card.dart
-    └── screens/location_check_screen.dart (provisional)
+    └── widgets/location_status_card.dart  usada en el formulario de factura (FAC-001)
 ```
 
 **Flujo de `GeolocatorLocationService.currentLocation()`:**
@@ -84,9 +82,9 @@ lib/features/location/
 - `openSettings()`: abre los ajustes de ubicación o de la app según el error. Al volver a la app (`AppLifecycleListener.onResume` en la tarjeta), se repite la lectura.
 - Es `autoDispose`: la ubicación no queda en memoria cuando ninguna pantalla la usa.
 
-**`LocationStatusCard`** muestra los estados (sin leer, obteniendo, obtenida, error) con sus acciones: «Obtener ubicación», «Actualizar», «Reintentar», «Activar ubicación» y «Abrir ajustes». Está pensada para el formulario de FAC-001.
+**`LocationStatusCard`** muestra los estados (sin leer, obteniendo, obtenida, error) con sus acciones: «Obtener ubicación», «Actualizar», «Reintentar», «Activar ubicación» y «Abrir ajustes».
 
-**Acceso provisional:** botón «Comprobar ubicación (GPS)» en el marcador de la pestaña Facturas, hasta FAC-001.
+**Acceso:** pestaña Facturas → «Nueva factura» (FAC-001). El formulario pide la ubicación al abrirse. Hasta FAC-001 había un botón provisional «Comprobar ubicación (GPS)» con su propia pantalla (`/ubicacion`), que se eliminó.
 
 **Privacidad:** las coordenadas no se registran en los logs; la prueba de integración solo imprime la precisión.
 
@@ -124,15 +122,19 @@ Fecha: 7 de diciembre de 2026.
 | Unitarias, de controlador y de widget | PC | Simulado | **32 nuevas**; batería completa: **276 aprobadas** (244 previas + 32), 4 omitidas (pruebas reales) |
 | `android_location_test`, escenario `granted` | Emulador `Pixel_7_Pro`, Android 17 | **Real** (`geolocator` + posición fijada con `geo fix`) | Aprobada: posición leída igual a la fijada (±0,001°), precisión 5 m, no aproximada y **no marcada como simulada** |
 | `android_location_test`, escenario `disabled` | Emulador | Ubicación del sistema apagada | Aprobada: mensaje y botón «Activar ubicación» |
+| Repetición con FAC-001 (la tarjeta dentro del formulario), `granted` | Emulador | Real | Aprobada: precisión 5 m, no aproximada |
+| Repetición con FAC-001, `disabled` | Emulador | Apagado | Aprobada en 2 de 4 ejecuciones; las 2 primeras agotaron el tiempo por la sobrecarga del emulador (ver abajo) |
 | Teléfono físico | — | — | **PENDIENTE** |
 
 Las 32 pruebas nuevas cubren:
 
 - Servicio (14): lectura correcta con precisión alta y límite; GPS apagado sin pedir permiso; permiso pedido y concedido, rechazado o bloqueado; bloqueado sin diálogo; tiempo agotado; errores de la plataforma; ubicación simulada; coordenadas imposibles; aproximada; campos para la API; vigencia; mensajes y ajustes.
 - Controlador (9): estado inicial sin lectura; lectura; reutilización de una lectura vigente y renovación de una antigua; error con `null`; error inesperado; reintento; solicitudes simultáneas; ajustes y repetición al volver; sin repetición si no se pasó por los ajustes.
-- App completa (9): acceso desde Facturas; carga visible; aviso de aproximada; permiso rechazado y reintento; permiso bloqueado, ajustes y repetición al volver; GPS apagado; ubicación simulada; actualizar; liberación al salir de la pantalla.
+- App completa (9): acceso desde Facturas (desde FAC-001, dentro del formulario de factura); carga visible; aviso de aproximada; permiso rechazado y reintento; permiso bloqueado, ajustes y repetición al volver; GPS apagado; ubicación simulada; actualizar; liberación al salir de la pantalla.
 
 **Hallazgo:** en la primera ejecución con el emulador recién arrancado, la lectura agotó los 20 s que había entonces: el servicio de ubicación de Google aún se estaba iniciando y el registro de ubicación del sistema no mostró ninguna solicitud de la app al GPS. La repetición obtuvo la posición en pocos segundos. Como un GPS en frío también puede tardar en un teléfono, el límite se subió a 30 s; el usuario ve «Obteniendo la ubicación…» y puede reintentar.
+
+**Repetición con FAC-001 (7 de diciembre):** las 2 primeras ejecuciones de `disabled` agotaron los 50 s de espera de la prueba con el emulador saturado (CPU al 85 %, un ANR registrado en esa sesión). Según el registro del sistema, la respuesta del GPS llegó tarde: cuando la llamada por fin se ejecutó, el script ya había vuelto a activar la ubicación, y entonces apareció el diálogo de permiso (61 s después de abrir la app). El orden del código no cambió (primero se comprueba el servicio, después el permiso) y la prueba del PC «GPS apagado sin pedir permiso» lo cubre. Con el emulador ya estable, la prueba pasó 2 veces seguidas. La prueba ahora informa el estado del controlador cuando se agota el tiempo.
 
 **Llamadas a la API:** ninguna (la autenticación usa dobles).
 
@@ -141,8 +143,10 @@ Capturas (no versionadas) en `build/evidencias/fac-002/`:
 1. Ubicación obtenida: coordenadas, precisión y hora.
 2. Ubicación desactivada: mensaje, «Activar ubicación» y «Reintentar».
 
+Con FAC-001, en `build/evidencias/fac-001/` (capturas 6 y 7): la misma tarjeta dentro del formulario de factura.
+
 ## 9. Limitaciones
 
-- La ubicación todavía no se envía: no existe la emisión (FAC-003) ni el formulario (FAC-001).
+- La ubicación todavía no se envía: falta la emisión (FAC-003). Desde FAC-001 se obtiene en el formulario de factura.
 - Sin teléfono físico: falta probar la lectura con GPS real a la intemperie, el diálogo de permiso y la ubicación aproximada (DEV-003 está completada en Trello, pero esta tarea no tiene evidencia de un teléfono).
 - `isMocked` detecta las apps de ubicación falsa de Android, no un dispositivo modificado.
