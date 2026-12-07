@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:facturacion_electronica/app/app.dart';
@@ -148,6 +149,11 @@ class FakeLogoutRemote implements AuthLogoutRemoteDataSource {
 }
 
 class AppTestHarness {
+  /// Overrides adicionales de otros módulos (por ejemplo, videos).
+  final List<Override> extraOverrides;
+
+  AppTestHarness({this.extraOverrides = const []});
+
   final storage = ControllableSecureStorage();
   final repository = FakeAuthRepository();
   final sessionRemote = FakeSessionRemoteDataSource();
@@ -160,6 +166,7 @@ class AppTestHarness {
       authRepositoryProvider.overrideWithValue(repository),
       authSessionRemoteDataSourceProvider.overrideWithValue(sessionRemote),
       authLogoutRemoteDataSourceProvider.overrideWithValue(logoutRemote),
+      ...extraOverrides,
     ],
   );
 

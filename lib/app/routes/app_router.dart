@@ -9,6 +9,9 @@ import '../../features/auth/presentation/screens/password_change_required_screen
 import '../../features/auth/presentation/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/videos/presentation/screens/video_player_screen.dart';
+import '../../features/videos/presentation/screens/videos_screen.dart';
+import '../../features/videos/presentation/video_routes.dart';
 import '../../shared/navigation/main_shell.dart';
 
 /// Router de la aplicación.
@@ -75,6 +78,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AuthRoutes.home,
         name: 'home',
         builder: (context, state) => const MainShell(),
+      ),
+      // COM-002: catálogo y reproducción de videos (rutas protegidas).
+      GoRoute(
+        path: VideoRoutes.catalog,
+        name: 'videos',
+        builder: (context, state) => const VideosScreen(),
+        routes: [
+          GoRoute(
+            path: ':${VideoRoutes.videoIdParam}',
+            name: 'video',
+            builder: (context, state) => VideoPlayerScreen(
+              videoId: state.pathParameters[VideoRoutes.videoIdParam]!,
+            ),
+          ),
+        ],
       ),
     ],
   );

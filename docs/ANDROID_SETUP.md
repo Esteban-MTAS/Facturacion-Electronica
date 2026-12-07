@@ -156,6 +156,13 @@ Son **7 pruebas** (6 de DEV-003 y 1 de AUTH-003); la tercera recorre dos escenar
 | 6 | Clave temporal, cambio obligatorio y reinicio sin la obligación (AUTH-003) | Recuperación → login con la clave temporal → cambio obligatorio → el Keystore guarda `debe_cambiar_clave = false` y no contiene ni la clave temporal ni la nueva contraseña → nuevo arranque entra al inicio |
 | 7 | Sin matrícula avisa y no envía la solicitud | `API_NOT_CONFIGURED` sin solicitud de red |
 
+**COM-002:** `integration_test/android_video_test.dart` añade 2 pruebas con el **reproductor real** de YouTube (WebView), así que necesita internet:
+
+- Catálogo real, miniaturas y reproducción: solo con `--dart-define-from-file=.env`, porque hace un `GET /videos` real.
+- Video inexistente: error de reproducción y reintento.
+
+Sin `.env`, `flutter test integration_test` ejecuta 8 pruebas y omite 1. Detalle en `docs/VIDEO_MODULE.md` §7 y §8.
+
 **Importante:** `flutter test integration_test` sustituye `build\app\outputs\flutter-apk\app-debug.apk` por la versión de prueba. Después hay que volver a ejecutar `flutter build apk --debug ...` antes de instalar o compartir la APK.
 
 ### 5.3 Resultados en el emulador (6 de diciembre de 2026)

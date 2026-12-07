@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_route_guard.dart';
 import '../../features/auth/presentation/widgets/logout_confirmation.dart';
+import '../../features/videos/presentation/video_routes.dart';
 import '../widgets/empty_state_view.dart';
 
 class MainShell extends ConsumerStatefulWidget {
@@ -15,6 +16,7 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
+  static const _dashboard = 0;
   static const _perfil = 4;
 
   int _indice = 0;
@@ -59,6 +61,16 @@ class _MainShellState extends ConsumerState<MainShell> {
                   onCambiarClave: () =>
                       context.push(AuthRoutes.accountPassword),
                   onCerrarSesion: _cerrarSesion,
+                )
+              : _indice == _dashboard
+              // PROVISIONAL hasta DASH-001 (Esteban): acceso a los videos
+              // (COM-002). El menú de contenido (noticias, videos, foro) se
+              // acordará con COM-001 y COM-003 (Charleny).
+              ? EmptyStateView(
+                  icono: tab.icono,
+                  mensaje: '${tab.etiqueta} — próximamente',
+                  textoAccion: 'Ver videos de facturación',
+                  onAccion: () => context.push(VideoRoutes.catalog),
                 )
               : EmptyStateView(
                   icono: tab.icono,
