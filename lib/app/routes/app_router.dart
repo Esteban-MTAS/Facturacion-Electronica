@@ -9,6 +9,8 @@ import '../../features/auth/presentation/screens/password_change_required_screen
 import '../../features/auth/presentation/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/location/presentation/location_routes.dart';
+import '../../features/location/presentation/screens/location_check_screen.dart';
 import '../../features/videos/presentation/screens/video_player_screen.dart';
 import '../../features/videos/presentation/screens/videos_screen.dart';
 import '../../features/videos/presentation/video_routes.dart';
@@ -93,6 +95,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      // FAC-002: comprobación de la ubicación (ruta protegida).
+      GoRoute(
+        path: LocationRoutes.check,
+        name: 'ubicacion',
+        builder: (context, state) => const LocationCheckScreen(),
       ),
     ],
   );
