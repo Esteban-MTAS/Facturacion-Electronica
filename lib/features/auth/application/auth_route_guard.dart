@@ -11,7 +11,16 @@ abstract final class AuthRoutes {
   static const splash = '/inicio';
   static const login = '/login';
   static const register = '/register';
+
+  /// Recuperación de contraseña (pública).
+  static const recoverPassword = '/recuperar-clave';
+
+  /// Cambio obligatorio (`debe_cambiar_clave`).
   static const changePassword = '/cambiar-clave';
+
+  /// Cambio voluntario de contraseña (protegida).
+  static const accountPassword = '/cuenta/cambiar-clave';
+
   static const home = '/home';
 }
 
@@ -41,7 +50,11 @@ class AuthRouteGuard {
     this.login = AuthRoutes.login,
     this.changePassword = AuthRoutes.changePassword,
     this.home = AuthRoutes.home,
-    this.publicRoutes = const {AuthRoutes.login, AuthRoutes.register},
+    this.publicRoutes = const {
+      AuthRoutes.login,
+      AuthRoutes.register,
+      AuthRoutes.recoverPassword,
+    },
   });
 
   /// Devuelve la ruta a la que se debe redirigir, o `null` para permanecer.

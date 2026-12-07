@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/app_theme.dart';
-import '../../../../shared/widgets/primary_button.dart';
 import '../../application/auth_controller.dart';
 import '../widgets/auth_form_layout.dart';
 import '../widgets/logout_confirmation.dart';
+import '../widgets/password_change_form.dart';
 
-/// Bloqueo por cambio obligatorio de contraseña (`debe_cambiar_clave`).
+/// Cambio obligatorio de contraseña (`debe_cambiar_clave`).
 ///
 /// `AuthRouteGuard` impide salir de esta pantalla mientras la sesión exija el
-/// cambio. El formulario de cambio pertenece a AUTH-003; por ahora solo se
-/// informa al usuario y se permite cerrar la sesión.
+/// cambio. La sesión se abrió con una clave temporal, así que el contrato no
+/// exige la contraseña actual. Tras un cambio correcto, el guard lleva al
+/// inicio; si el servidor cerró la sesión, al login.
 class PasswordChangeRequiredScreen extends ConsumerWidget {
   const PasswordChangeRequiredScreen({super.key});
 
@@ -23,11 +23,11 @@ class PasswordChangeRequiredScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cargando = ref.watch(
-      authControllerProvider.select((state) => state.isLoading),
-    );
     final correo = ref.watch(
       authControllerProvider.select((state) => state.user?.correo),
+    );
+    final cerrando = ref.watch(
+      authControllerProvider.select((state) => state.isLoading),
     );
 
     final textTheme = Theme.of(context).textTheme;
@@ -40,38 +40,28 @@ class PasswordChangeRequiredScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(
-            Icons.lock_reset_rounded,
-            size: 48,
-            color: AppColors.green,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Cambio de contraseña obligatorio',
-            textAlign: TextAlign.center,
-            style: textTheme.titleLarge,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            correo == null
-                ? 'Tu cuenta requiere una nueva contraseña.'
-                : 'La cuenta $correo requiere una nueva contraseña.',
-            textAlign: TextAlign.center,
-            style: textTheme.bodyLarge,
-          ),
+          Text('Nueva contraseña', style: textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'El cambio de contraseña estará disponible en una próxima '
-            'versión de la aplicación. Mientras tanto, no es posible '
-            'acceder al resto de las funciones.',
-            textAlign: TextAlign.center,
+            correo == null
+                ? 'Iniciaste sesión con una clave temporal. Crea una '
+                      'contraseña nueva para continuar.'
+                : 'Iniciaste sesión en $correo con una clave temporal. Crea '
+                      'una contraseña nueva para continuar.',
             style: textTheme.bodyMedium,
           ),
-          const SizedBox(height: 24),
-          PrimaryButton(
-            texto: 'Cerrar sesión',
-            cargando: cargando,
-            onPressed: () => _logout(context, ref),
+          const SizedBox(height: 20),
+          PasswordChangeForm(
+            requireCurrent: false,
+            submitLabel: 'Guardar contraseña',
+            footerBuilder: (cargando) => Center(
+              child: TextButton(
+                onPressed: cargando || cerrando
+                    ? null
+                    : () => _logout(context, ref),
+                child: const Text('Cerrar sesión'),
+              ),
+            ),
           ),
         ],
       ),

@@ -82,7 +82,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onFieldSubmitted: (_) => _iniciarSesion(),
                 enabled: !cargando,
               ),
-              const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: cargando
+                      ? null
+                      : () => context.push(
+                          AuthRoutes.recoverPassword,
+                          extra: _correoCtrl.text.trim(),
+                        ),
+                  child: const Text('¿Olvidaste tu contraseña?'),
+                ),
+              ),
+              const SizedBox(height: 8),
               PrimaryButton(
                 texto: 'Entrar',
                 cargando: cargando,

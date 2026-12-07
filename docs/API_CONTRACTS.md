@@ -67,6 +67,17 @@ Cada solicitud debe declarar explícitamente su modalidad de autenticación.
 
 El inventario ampliado de rutas se encuentra en api_endpoints.dart. La especificación OpenAPI oficial prevalece ante cualquier diferencia.
 
+### Contratos de contraseña (AUTH-003)
+
+| Endpoint | Cuerpo | Respuesta | Implementación |
+|---|---|---|---|
+| POST /auth/reset (matrícula) | `{correo}` | 200 `{ok, mensaje, clave_temporal}`; 404 «Correo no registrado» | `AuthRemoteDataSource.resetPassword` |
+| POST /auth/cambiar-clave (token) | `{nueva (mín. 6), actual?}`; `actual` no se exige con una sesión abierta con clave temporal | 200 sin esquema; 401 | `AuthRemoteDataSource.changePassword` con `ApiAuth.explicitSession(token)` |
+
+- Un 200 sin `clave_temporal` se rechaza como `INVALID_RESPONSE`.
+- `/auth/reset` no declara 429 en su ruta. La sección general de OpenAPI lo incluye en el límite de 20 solicitudes por minuto, y se trata como el resto de los 429.
+- El contrato no indica si la sesión sigue siendo válida tras el cambio. Ver `docs/PASSWORD_MANAGEMENT.md`.
+
 ## 6. Configuración HTTP
 
 - Tiempo de conexión: 15 segundos.

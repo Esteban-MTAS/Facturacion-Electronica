@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_controller.dart';
+import '../../features/auth/application/auth_route_guard.dart';
 import '../../features/auth/presentation/widgets/logout_confirmation.dart';
 import '../widgets/empty_state_view.dart';
 
@@ -35,36 +38,112 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     final tab = _tabs[_indice];
 
-    // El perfil completo pertenece a PER-001; mientras tanto, la pestaña
-    // muestra la cuenta activa y permite cerrar la sesión.
+    // PROVISIONAL hasta PER-001 (Charleny): la pestaña Perfil solo muestra la
+    // cuenta activa y da acceso al cambio de contraseña (AUTH-003) y al
+    // logout. PER-001 puede mover estas acciones a su pantalla usando
+    // `context.push(AuthRoutes.accountPassword)` y `confirmLogout`.
     final correo = ref.watch(
       authControllerProvider.select((state) => state.user?.correo),
     );
 
-    return Scaffold(
-      body: SafeArea(
-        child: _indice == _perfil
-            ? EmptyStateView(
-                icono: tab.icono,
-                mensaje: correo == null
-                    ? '${tab.etiqueta} — próximamente'
-                    : 'Sesión iniciada como\n$correo\n\n'
-                          '${tab.etiqueta} — próximamente',
-                textoAccion: 'Cerrar sesión',
-                onAccion: _cerrarSesion,
-              )
-            : EmptyStateView(
-                icono: tab.icono,
-                mensaje: '${tab.etiqueta} — próximamente',
-              ),
+    // Fondo claro: iconos oscuros en la barra de estado. Sin esto se hereda
+    // el estilo claro de las pantallas de autenticación (cabecera oscura).
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: SafeArea(
+          child: _indice == _perfil
+              ? _PerfilProvisional(
+                  icono: tab.icono,
+                  correo: correo,
+                  onCambiarClave: () =>
+                      context.push(AuthRoutes.accountPassword),
+                  onCerrarSesion: _cerrarSesion,
+                )
+              : EmptyStateView(
+                  icono: tab.icono,
+                  mensaje: '${tab.etiqueta} — próximamente',
+                ),
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _indice,
+          onTap: (i) => setState(() => _indice = i),
+          items: [
+            for (final t in _tabs)
+              BottomNavigationBarItem(icon: Icon(t.icono), label: t.etiqueta),
+          ],
+        ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _indice,
-        onTap: (i) => setState(() => _indice = i),
-        items: [
-          for (final t in _tabs)
-            BottomNavigationBarItem(icon: Icon(t.icono), label: t.etiqueta),
-        ],
+    );
+  }
+}
+
+/// Pestaña Perfil provisional (ver comentario en [MainShell]).
+class _PerfilProvisional extends StatelessWidget {
+  final IconData icono;
+  final String? correo;
+  final VoidCallback onCambiarClave;
+  final VoidCallback onCerrarSesion;
+
+  const _PerfilProvisional({
+    required this.icono,
+    required this.correo,
+    required this.onCambiarClave,
+    required this.onCerrarSesion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(
+                icono,
+                size: 56,
+                color: Theme.of(context).colorScheme.outline,
+              ),
+              const SizedBox(height: 12),
+              if (correo != null) ...[
+                Text(
+                  'Sesión iniciada como',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium,
+                ),
+                Text(
+                  correo!,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                'Perfil — próximamente',
+                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: onCambiarClave,
+                icon: const Icon(Icons.lock_reset_rounded),
+                label: const Text('Cambiar contraseña'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: onCerrarSesion,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Cerrar sesión'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -16,6 +16,7 @@ import 'package:facturacion_electronica/features/auth/data/datasources/auth_sess
 
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_session.dart';
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_user.dart';
+import 'package:facturacion_electronica/features/auth/domain/entities/password_reset.dart';
 import 'package:facturacion_electronica/features/auth/domain/repositories/auth_repository.dart';
 
 class FakeSecureStorage implements SecureStorageService {
@@ -111,6 +112,21 @@ class FakeAuthRepository implements AuthRepository {
     }
 
     return createSession();
+  }
+
+  // AUTH-003: no se usan en estas pruebas.
+  @override
+  Future<PasswordReset> resetPassword({required String correo}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> changePassword({
+    required String token,
+    required String nueva,
+    String? actual,
+  }) {
+    throw UnimplementedError();
   }
 
   AuthSession createSession() {

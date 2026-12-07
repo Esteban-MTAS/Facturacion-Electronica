@@ -43,6 +43,10 @@ Línea base de `develop` tras el PR #6: `flutter analyze` sin observaciones y `f
 | `/register` | `RegisterScreen` (UI-001) | Pública |
 | `/cambiar-clave` | `PasswordChangeRequiredScreen` | Solo con `debe_cambiar_clave` |
 | `/home` | `MainShell` (UI-001) | Sesión autenticada |
+| `/recuperar-clave` | `PasswordRecoveryScreen` (AUTH-003) | Pública |
+| `/cuenta/cambiar-clave` | `ChangePasswordScreen` (AUTH-003) | Sesión autenticada |
+
+Desde AUTH-003, `/cambiar-clave` contiene el formulario de cambio obligatorio. Ver `docs/PASSWORD_MANAGEMENT.md`.
 
 Las rutas están en `AuthRoutes` (`lib/features/auth/application/auth_route_guard.dart`) y son las mismas de UI-001.
 
@@ -111,7 +115,7 @@ Se conservaron la paleta (azul marino `#0B1E3C`, verde `#2FA84F`, fondo `#F4F6F9
   - las rutas protegidas, el logout con confirmación y el cambio obligatorio.
 - `test/features/auth/application/auth_restore_retry_test.dart`: `canRetryRestore`, el refresco del router y `API_NOT_CONFIGURED`.
 - `test/features/auth/presentation/auth_feedback_test.dart`: qué avisos se muestran y el formato de la espera.
-- `integration_test/android_session_test.dart`: 6 pruebas en el dispositivo o emulador con el Android Keystore real; ver `docs/ANDROID_SETUP.md` §5.2.
+- `integration_test/android_session_test.dart`: 6 pruebas (7 desde AUTH-003) en el dispositivo o emulador con el Android Keystore real; ver `docs/ANDROID_SETUP.md` §5.2.
 - `test/widget_test.dart`: actualizado con `AppTestHarness`. Antes intentaba usar el almacenamiento seguro real, que no existe en las pruebas.
 
 ### Revisión visual
@@ -124,6 +128,6 @@ Se generaron capturas temporales de todas las pantallas con las fuentes Roboto y
 
 ## 6. Fuera de alcance
 
-- Formulario de cambio de contraseña: AUTH-003.
+- Formulario de cambio de contraseña: implementado después en AUTH-003 (`docs/PASSWORD_MANAGEMENT.md`).
 - Perfil, clientes, productos, historial, adjuntos y comprobantes: tareas de Charleny (PER-001, CLI-001, PRO-001, HIS-*, ADJ-001, COM-001/003).
 - Dashboard: DASH-001.

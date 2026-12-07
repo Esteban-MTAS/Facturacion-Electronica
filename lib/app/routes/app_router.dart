@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_route_guard.dart';
+import '../../features/auth/presentation/screens/change_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/password_change_required_screen.dart';
+import '../../features/auth/presentation/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../shared/navigation/main_shell.dart';
@@ -21,7 +23,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     login: AuthRoutes.login,
     changePassword: AuthRoutes.changePassword,
     home: AuthRoutes.home,
-    publicRoutes: {AuthRoutes.login, AuthRoutes.register},
+    publicRoutes: {
+      AuthRoutes.login,
+      AuthRoutes.register,
+      AuthRoutes.recoverPassword,
+    },
   );
 
   final router = GoRouter(
@@ -49,9 +55,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
+        path: AuthRoutes.recoverPassword,
+        name: 'recuperar-clave',
+        builder: (context, state) => PasswordRecoveryScreen(
+          initialEmail: state.extra is String ? state.extra as String : null,
+        ),
+      ),
+      GoRoute(
         path: AuthRoutes.changePassword,
         name: 'cambiar-clave',
         builder: (context, state) => const PasswordChangeRequiredScreen(),
+      ),
+      GoRoute(
+        path: AuthRoutes.accountPassword,
+        name: 'cuenta-cambiar-clave',
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
         path: AuthRoutes.home,

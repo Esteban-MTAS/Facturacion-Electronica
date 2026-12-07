@@ -6,6 +6,12 @@ import '../network/api_auth_mode.dart';
 import 'api_exception.dart';
 
 abstract final class ApiErrorHandler {
+  /// Mensaje por defecto de HTTP 404 cuando el servidor no envía `error`.
+  static const notFoundMessage = 'Recurso no encontrado.';
+
+  /// Mensaje por defecto de HTTP 401 cuando el servidor no envía `error`.
+  static const unauthorizedMessage = 'Autenticación no válida.';
+
   static ApiException handle(DioException exception) {
     final response = exception.response;
     final statusCode = response?.statusCode;
@@ -93,9 +99,9 @@ abstract final class ApiErrorHandler {
       default:
         return switch (statusCode) {
           400 => 'Solicitud incorrecta.',
-          401 => 'Autenticación no válida.',
+          401 => unauthorizedMessage,
           403 => 'No tienes permiso para esta operación.',
-          404 => 'Recurso no encontrado.',
+          404 => notFoundMessage,
           409 => 'Existe un conflicto con los datos.',
           410 => 'El enlace ha expirado.',
           413 => 'El archivo supera el tamaño permitido.',
