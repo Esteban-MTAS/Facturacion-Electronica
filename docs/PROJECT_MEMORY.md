@@ -17,7 +17,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | AUTH-002 | Esteban | Persistencia, restauración, expiración, 401, logout y correcciones SEC-001 a 005 | PR #6 → `develop` (`ce6f04b`), `docs/SESSION_MANAGEMENT.md` |
 | UI-001 | Charleny | Diseño inicial: login, registro, `MainShell` y componentes compartidos | `c3321fd` en `develop` |
 | Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
-| AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | Rama `feature/auth-003-password-recovery`, `docs/PASSWORD_MANAGEMENT.md` |
+| AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
+| COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Rama `feature/com-002-videos` (sin commit), `docs/VIDEO_MODULE.md` |
 
 ## Decisiones técnicas
 
@@ -77,6 +78,28 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **`/auth/reset` con un correo sin cuenta en la matrícula** devuelve 404 `USUARIO_NO_EXISTE`, un código que OpenAPI no declara. Los usuarios pertenecen a cada matrícula.
 - **Riesgos aceptados:** la clave temporal es visible (lo exige el mandato), sin `FLAG_SECURE`; el 404 de `/auth/reset` permite enumerar cuentas (comportamiento de la API).
 
+### COM-002 (6 de diciembre de 2026)
+
+- **Formato real:** `GET /videos` (matrícula) devuelve videos de YouTube (`codigo_youtube`, `url`, `embed`, `miniatura`). Comprobado con una lectura real: 8 videos.
+- **Reproducción:** IFrame Player API oficial en un WebView con `youtube_player_iframe` 6.0.4, más «Abrir en YouTube» con `url_launcher` 6.3.3.
+  - Se descartó `youtube_player` 4.x (sucesor) porque exige Flutter ≥3.50.
+  - `youtube_player_iframe` está marcado como sin mantenimiento: hay que migrar al actualizar Flutter.
+  - `pubspec.lock` solo ganó entradas.
+- **La interfaz `VideoPlayback` aísla el WebView:** la pantalla lo crea con `videoPlaybackFactoryProvider` y las pruebas usan un doble. `VideoPlaybackRegistry` impide dos reproducciones simultáneas.
+- **El reproductor se pausa** en segundo plano (`AppLifecycleListener.onHide`) o con otra pantalla encima (`ModalRoute.isCurrent`). Se libera al desmontarse: volver, logout, 401.
+- **Catálogo con `Notifier` síncrono y estado propio** (no `AsyncNotifier`):
+  - evita el reintento automático de Riverpod 3;
+  - permite conservar los videos si falla una actualización (`copyWithPrevious` es interno en Riverpod 3);
+  - comparte la solicitud en curso para no duplicarla.
+- **Acceso provisional** desde el marcador de la pestaña Dashboard (DASH-001, de Esteban). El menú de contenido se acordará con COM-001 y COM-003 (Charleny).
+- **`AppTestHarness` admite `extraOverrides`** para otros módulos. El uso existente no cambia.
+- **Hallazgos en el emulador:**
+  - YouTube devuelve 150/152 («no insertable») también para videos inexistentes, así que el mensaje es neutral.
+  - El WebView no respeta `ClipRRect`.
+  - Al reintentar, el WebView nuevo se crea antes de liberar el anterior, para que la carga se vea de inmediato.
+- **Repetición sobre el código final (7 de diciembre de 2026):** `android_video_test` con `.env`, 2 de 2; capturas rehechas. El primer intento falló porque el emulador, recién arrancado en frío, estaba saturado y YouTube no se inició en 30 s: hay que esperar a que baje la carga antes de probar la reproducción.
+- **Ejecutar `integration_test` con `.env` sobrescribe `app-debug.apk` con la matrícula embebida:** hay que recompilarla sin `--dart-define-from-file` antes de compartirla.
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`).
@@ -90,3 +113,6 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Cada pantalla con fondo propio debe fijar su `SystemUiOverlayStyle`: si no, hereda el de la pantalla anterior.
 - En las pruebas de widget, tras `context.push`, `currentConfiguration.uri` informa la ruta base: hay que comprobar la pantalla visible.
 - Un `SnackBar` que debe sobrevivir a una redirección se muestra con el `ScaffoldMessenger` capturado antes del `await`.
+- Desde Git Bash, `adb pull /sdcard/...` necesita `MSYS_NO_PATHCONV=1`; sin eso la ruta del dispositivo se convierte en una de Windows y no se guarda nada.
+- Python con `-I` ignora `PYTHONIOENCODING`: para texto con emojis hay que escribir en un archivo UTF-8, no en la consola.
+- Las pantallas con WebView no admiten `pumpAndSettle` en `integration_test`: avanzar fotogramas hasta que aparezca el elemento (`pumpUntil`).

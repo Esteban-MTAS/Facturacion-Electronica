@@ -43,7 +43,7 @@ Instrucciones permanentes para trabajar en este repositorio.
 
 ## Tecnología
 
-Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · Java 17 · minSdk 24.
+Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · youtube_player_iframe 6.0.4 · url_launcher 6.3.3 · Java 17 · minSdk 24.
 
 No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 
@@ -66,6 +66,12 @@ No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 - Las rutas de acceso están en `AuthRoutes` y las decide `AuthRouteGuard`: `/recuperar-clave` (pública), `/cambiar-clave` (obligatorio) y `/cuenta/cambiar-clave` (voluntario).
 - La prueba real de AUTH-003 cambia la contraseña de la cuenta de pruebas: solo con `AUTH003_LIVE_ENABLED=1` y la autorización expresa de Esteban.
 - Controlador: `authControllerProvider`. Token global: `apiSessionTokenProvider`, que solo contiene tokens validados.
+
+### Videos (COM-002)
+
+- Ver `docs/VIDEO_MODULE.md`. `GET /videos` usa matrícula y devuelve videos de YouTube.
+- El catálogo es `videoCatalogProvider`. El reproductor se crea con `videoPlaybackFactoryProvider` (interfaz `VideoPlayback`); en las pruebas, usar los dobles de `test/support/video_test_doubles.dart`.
+- `youtube_player_iframe` no tiene mantenimiento y su sucesor exige Flutter ≥3.50: no migrar sin actualizar Flutter.
 
 ## API: reglas de consumo
 
