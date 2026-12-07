@@ -10,7 +10,7 @@ Responsable: Esteban. Rama: `feature/fac-002-gps` (base `develop`, `c5da124`).
 | No se inventan coordenadas | ✅ | Solo lecturas nuevas del GPS; sin coordenadas fijas ni última posición conocida; se rechazan las simuladas y las imposibles |
 | Errores claros | ✅ | GPS apagado, permiso rechazado o bloqueado, tiempo agotado, ubicación simulada, coordenadas no válidas y error de la plataforma, cada uno con su mensaje y su acción |
 | Emisión bloqueada si falta la ubicación | ⏳ Preparado | `LocationController.obtain()` devuelve `null` sin ubicación; FAC-003 no debe enviar la factura en ese caso (§5) |
-| Evidencia (PR, captura o prueba) | ✅ / ⏳ | Pruebas y capturas; el PR lo abre Esteban |
+| Evidencia (PR, captura o prueba) | ✅ / ⏳ | Pruebas y capturas. PR #11, fusionado por error en `main`; falta el PR de corrección hacia `develop` |
 | Revisión cruzada | ⏳ | Pendiente (Charleny) |
 
 Dependencias de la tarjeta: DEV-003 (completada) y FAC-001 (pendiente, depende de CLI-001 y PRO-001). Por eso el módulo se entrega independiente y con una pantalla de comprobación provisional; la integración en el formulario queda para FAC-001.

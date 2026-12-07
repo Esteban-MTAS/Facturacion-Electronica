@@ -19,7 +19,7 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
 | AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
 | COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main`) corregido con el PR #10 → `develop` (`c5da124`), ambos del 7 de diciembre. `docs/VIDEO_MODULE.md` |
-| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Rama `feature/fac-002-gps` (sin commit), `docs/LOCATION_MODULE.md` |
+| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Commit `5f9a814`. PR #11 (enviado por error a `main` y fusionado el 7 de diciembre), que se corrige con un PR hacia `develop`. `docs/LOCATION_MODULE.md` |
 
 ## Decisiones técnicas
 
@@ -115,7 +115,7 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 
 ## Lecciones
 
-- Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3 y el #9. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`.
+- Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
 - El tablero de Trello es privado: hay que iniciar sesión en el navegador integrado para consultarlo.
 - La rama de trabajo se crea una vez; para volver a ella se usa `git checkout <rama>` sin `-b`.
 - En este equipo el emulador `Pixel_7_Pro` solo arranca con `-gpu swiftshader_indirect -no-snapshot-load` (unos 54 s); con la GPU automática se queda en `offline`.

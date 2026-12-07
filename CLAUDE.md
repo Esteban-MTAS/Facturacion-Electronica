@@ -32,7 +32,7 @@ Instrucciones permanentes para trabajar en este repositorio.
   - El mensaje de commit.
   - El título y la descripción del PR.
 - No incluir líneas de atribución de IA (por ejemplo, «Generated with Claude Code» o «Co-Authored-By: Claude») en mensajes de commit ni en descripciones de Pull Requests.
-- **La rama de integración es `develop`, no `main`.** Los PR #3 y #9 se dirigieron por error a `main` (GitHub lo propone como base) y se corrigieron con otro PR de la misma rama hacia `develop`. Revisar el selector «base» antes de crear el PR.
+- **La rama de integración es `develop`, no `main`.** Los PR #3, #9 y #11 se dirigieron por error a `main` (es la rama por defecto y GitHub la propone como base) y se corrigieron con otro PR de la misma rama hacia `develop`. Entregar el PR como comando `gh pr create --base develop`.
 - No cambiar de rama. No descartar cambios locales.
 
 ## Trello

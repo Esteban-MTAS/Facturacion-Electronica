@@ -4,9 +4,10 @@
 
 ## Tarea actual
 
-**FAC-002 — Ubicación GPS real del dispositivo** (Esteban). Módulo implementado y probado: en el PC con GPS simulado y en el emulador Android con el GPS real. Pendiente de publicar.
+**FAC-002 — Ubicación GPS real del dispositivo** (Esteban). Módulo implementado y probado: en el PC con GPS simulado y en el emulador Android con el GPS real. Publicado con el **PR #11**, que se fusionó por error en `main` el 7 de diciembre; falta llevarlo a `develop`.
 
-- Rama: `feature/fac-002-gps` (base `develop`, `c5da124`). Cambios sin commit.
+- Rama: `feature/fac-002-gps` (base `develop`, `c5da124`). Commit `5f9a814`, subido a `origin`.
+- `main` contiene FAC-002 y `develop` no. Se corrige con un PR de `feature/fac-002-gps` hacia `develop`, sin revertir nada en `main`.
 - Detalle técnico: `docs/LOCATION_MODULE.md`.
 - Hecho:
   - Permiso de ubicación, comprobación del GPS y lectura nueva con límite de 30 s (`geolocator` 14.2.0).
@@ -35,7 +36,7 @@ Validaciones de código: `dart format` sin cambios, `flutter analyze` sin observ
 | No se inventan coordenadas | ✅ Cumplido |
 | Errores claros | ✅ Cumplido |
 | Emisión bloqueada si falta la ubicación | ⏳ Preparado (`obtain()` devuelve `null`); se aplica en FAC-003 |
-| Evidencia | ✅ Pruebas y capturas; falta el PR |
+| Evidencia | ✅ Pruebas y capturas. PR #11 (a `main` por error); falta el PR de corrección hacia `develop` |
 | Revisión cruzada | ⏳ PENDIENTE (Charleny) |
 
 ### COM-002 y AUTH-003
@@ -57,7 +58,7 @@ Dependencias de la cola de Esteban: FAC-001 ← CLI-001 y PRO-001 (Charleny); FA
 
 ## Siguientes actividades (en orden)
 
-1. **Publicar FAC-002** (Esteban): revisar el diff, commit, push de `feature/fac-002-gps`, PR hacia **`develop`** (revisar el selector «base») y revisión de Charleny.
+1. **Llevar FAC-002 a `develop`** (Esteban): PR de `feature/fac-002-gps` hacia **`develop`** con `gh pr create --base develop` (corrige el #11, que fue a `main`) y revisión de Charleny. Conviene cambiar la rama por defecto del repositorio a `develop`.
 2. **Probar FAC-002 en un teléfono**: diálogo de permiso, rechazo, bloqueo, ubicación aproximada y lectura real (`docs/LOCATION_MODULE.md` §7).
 3. **COM-002:** confirmar en el portal los `GET /videos` del 6 y 7 de diciembre; revisión cruzada de Charleny.
 4. **Revisión cruzada de AUTH-003** (Charleny) sobre el PR #8.
