@@ -18,6 +18,11 @@ class AuthState {
   final String? errorCode;
   final int? retryAfter;
 
+  /// `true` cuando la restauración inicial falló por un error temporal (sin
+  /// conexión, HTTP 429, 5xx...) y la sesión guardada se conservó para
+  /// reintentar la verificación.
+  final bool canRetryRestore;
+
   const AuthState({
     this.status = AuthStatus.initial,
     this.session,
@@ -25,6 +30,7 @@ class AuthState {
     this.message,
     this.errorCode,
     this.retryAfter,
+    this.canRetryRestore = false,
   });
 
   bool get isLoading => status == AuthStatus.loading;

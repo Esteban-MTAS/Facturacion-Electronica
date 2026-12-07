@@ -86,6 +86,8 @@ Las pruebas reales permanecen deshabilitadas por defecto para evitar operaciones
 
 ## 10. Actividades pendientes
 
+Estado original al cerrar AUTH-001 (se conserva como registro histórico):
+
 - Integración con las interfaces gráficas.
 - Persistencia segura del token.
 - Restauración y expiración automática de sesiones.
@@ -94,8 +96,26 @@ Las pruebas reales permanecen deshabilitadas por defecto para evitar operaciones
 - Protección de rutas autenticadas.
 - Revisión por el otro integrante del equipo.
 
+Actualización tras AUTH-002 (rama `feature/auth-002-session-management`):
+
+| Actividad | Estado | Detalle |
+|---|---|---|
+| Persistencia segura del token | Implementada | `AuthLocalDataSource` sobre Flutter Secure Storage. |
+| Restauración y expiración | Implementada | `restoreSession()`, temporizador y comprobación al volver del segundo plano. |
+| Cierre de sesión | Implementado | `logout()` con revocación remota y marca de cierre pendiente. |
+| Protección de rutas | Implementada | `AuthRouteGuard` conectado a GoRouter (DEV-003, `docs/UI_INTEGRATION.md`). |
+| Integración con las interfaces gráficas | Implementada | Pantallas de UI-001 conectadas en DEV-003; ver `docs/UI_INTEGRATION.md`. |
+| Cambio y recuperación de contraseña | Implementado (AUTH-003) | Recuperación con clave temporal, cambio obligatorio y voluntario; ver `docs/PASSWORD_MANAGEMENT.md`. Prueba real aprobada. |
+| Revisión por el otro integrante | Pendiente | Requerida por la tarjeta de Trello. |
+
+Detalle técnico completo: `docs/SESSION_MANAGEMENT.md`.
+
 ## 11. Conclusión
 
 La lógica interna de autenticación ha sido implementada y validada satisfactoriamente mediante pruebas automatizadas y operaciones reales contra la API del curso.
 
 La integración visual y la gestión completa del ciclo de vida de las sesiones permanecen pendientes.
+
+**Actualización AUTH-002:** la gestión del ciclo de vida de las sesiones quedó implementada y probada a nivel lógico; ver `docs/SESSION_MANAGEMENT.md`. La integración visual con UI-001 se completó en DEV-003 (`docs/UI_INTEGRATION.md`).
+
+**Actualización AUTH-003:** la recuperación y el cambio de contraseña quedaron implementados y probados con la API simulada y con la API real; ver `docs/PASSWORD_MANAGEMENT.md`.

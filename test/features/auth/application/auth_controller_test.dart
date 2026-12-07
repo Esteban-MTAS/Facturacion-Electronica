@@ -5,20 +5,68 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:facturacion_electronica/core/errors/api_exception.dart';
 import 'package:facturacion_electronica/core/network/api_client_provider.dart';
+import 'package:facturacion_electronica/core/storage/secure_storage_service.dart';
+import 'package:facturacion_electronica/core/storage/storage_providers.dart';
 
 import 'package:facturacion_electronica/features/auth/application/auth_controller.dart';
 import 'package:facturacion_electronica/features/auth/application/auth_providers.dart';
 import 'package:facturacion_electronica/features/auth/application/auth_state.dart';
 
+import 'package:facturacion_electronica/features/auth/data/datasources/auth_session_remote_data_source.dart';
+
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_session.dart';
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_user.dart';
+import 'package:facturacion_electronica/features/auth/domain/entities/password_reset.dart';
 import 'package:facturacion_electronica/features/auth/domain/repositories/auth_repository.dart';
+
+class FakeSecureStorage implements SecureStorageService {
+  final Map<String, String> values = {};
+
+  bool failWrites = false;
+
+  @override
+  Future<void> write({required String key, required String value}) async {
+    if (failWrites) {
+      throw StateError('Error simulado de almacenamiento.');
+    }
+
+    values[key] = value;
+  }
+
+  @override
+  Future<String?> read({required String key}) async {
+    return values[key];
+  }
+
+  @override
+  Future<void> delete({required String key}) async {
+    values.remove(key);
+  }
+}
+
+/// Evita llamadas reales: la revocación por fallo de almacenamiento (SEC-001)
+/// consume `POST /auth/logout`.
+class FakeLogoutRemoteDataSource implements AuthLogoutRemoteDataSource {
+  final List<String> revokedTokens = [];
+
+  ApiException? failure;
+
+  @override
+  Future<void> logout({required String token}) async {
+    revokedTokens.add(token);
+
+    if (failure != null) {
+      throw failure!;
+    }
+  }
+}
 
 class FakeAuthRepository implements AuthRepository {
   int registerCalls = 0;
   int loginCalls = 0;
 
   ApiException? failure;
+
   bool debeCambiarClave = false;
   bool expiredSession = false;
 
@@ -66,6 +114,21 @@ class FakeAuthRepository implements AuthRepository {
     return createSession();
   }
 
+  // AUTH-003: no se usan en estas pruebas.
+  @override
+  Future<PasswordReset> resetPassword({required String correo}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> changePassword({
+    required String token,
+    required String nueva,
+    String? actual,
+  }) {
+    throw UnimplementedError();
+  }
+
   AuthSession createSession() {
     return AuthSession(
       token: '20240000.token_simulado',
@@ -81,6 +144,8 @@ class FakeAuthRepository implements AuthRepository {
 void main() {
   late ProviderContainer container;
   late FakeAuthRepository repository;
+  late FakeSecureStorage storage;
+  late FakeLogoutRemoteDataSource logoutRemote;
   late AuthController controller;
 
   const correo = 'prueba@example.com';
@@ -92,9 +157,15 @@ void main() {
 
   setUp(() {
     repository = FakeAuthRepository();
+    storage = FakeSecureStorage();
+    logoutRemote = FakeLogoutRemoteDataSource();
 
     container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        secureStorageServiceProvider.overrideWithValue(storage),
+        authLogoutRemoteDataSourceProvider.overrideWithValue(logoutRemote),
+      ],
     );
 
     controller = container.read(authControllerProvider.notifier);
@@ -124,6 +195,7 @@ void main() {
       expect(currentState().status, AuthStatus.registered);
       expect(currentState().registeredUser?.correo, correo);
       expect(container.read(apiSessionTokenProvider), isNull);
+      expect(storage.values, isEmpty);
     });
 
     test('Rechaza registros con contraseñas diferentes', () async {
@@ -164,6 +236,12 @@ void main() {
       expect(currentState().requiresPasswordChange, isTrue);
       expect(currentState().isAuthenticated, isFalse);
       expect(container.read(apiSessionTokenProvider), isNotNull);
+
+      final localDataSource = container.read(authLocalDataSourceProvider);
+
+      final savedSession = await localDataSource.readSession();
+
+      expect(savedSession?.debeCambiarClave, isTrue);
     });
 
     test('No consume la API cuando el correo es inválido', () async {
@@ -185,7 +263,9 @@ void main() {
 
       expect(currentState().status, AuthStatus.failure);
       expect(currentState().errorCode, 'INVALID_CREDENTIALS');
+
       expect(container.read(apiSessionTokenProvider), isNull);
+      expect(storage.values, isEmpty);
     });
 
     test('Conserva el tiempo de espera de HTTP 429', () async {
@@ -229,6 +309,80 @@ void main() {
       expect(currentState().status, AuthStatus.failure);
       expect(currentState().errorCode, 'INVALID_SESSION');
       expect(container.read(apiSessionTokenProvider), isNull);
+      expect(storage.values, isEmpty);
+    });
+
+    test('Persiste automáticamente la sesión después del login', () async {
+      await controller.login(correo: correo, clave: clave);
+
+      final localDataSource = container.read(authLocalDataSourceProvider);
+
+      final savedSession = await localDataSource.readSession();
+
+      expect(savedSession, isNotNull);
+      expect(savedSession!.isValid, isTrue);
+      expect(savedSession.usuario.correo, correo);
+
+      expect(savedSession.token, container.read(apiSessionTokenProvider));
+
+      expect(currentState().isAuthenticated, isTrue);
+    });
+
+    test('Rechaza el login si falla el almacenamiento seguro', () async {
+      storage.failWrites = true;
+
+      await controller.login(correo: correo, clave: clave);
+
+      expect(currentState().status, AuthStatus.failure);
+      expect(currentState().errorCode, 'SESSION_STORAGE_ERROR');
+      expect(currentState().isAuthenticated, isFalse);
+      expect(currentState().session, isNull);
+      expect(container.read(apiSessionTokenProvider), isNull);
+      expect(storage.values, isEmpty);
+    });
+
+    test(
+      'SEC-001: revoca en el servidor el token que no pudo guardarse',
+      () async {
+        storage.failWrites = true;
+
+        await controller.login(correo: correo, clave: clave);
+
+        expect(logoutRemote.revokedTokens, ['20240000.token_simulado']);
+        expect(currentState().errorCode, 'SESSION_STORAGE_ERROR');
+        expect(currentState().message, contains('cerrada en el servidor'));
+        expect(currentState().session, isNull);
+        expect(container.read(apiSessionTokenProvider), isNull);
+        expect(storage.values, isEmpty);
+      },
+    );
+
+    test(
+      'SEC-001: informa cuando la revocación remota no se confirma',
+      () async {
+        storage.failWrites = true;
+        logoutRemote.failure = const ApiException(
+          message: 'Servicio no disponible.',
+          statusCode: 503,
+        );
+
+        await controller.login(correo: correo, clave: clave);
+
+        expect(logoutRemote.revokedTokens, hasLength(1));
+        expect(currentState().status, AuthStatus.failure);
+        expect(currentState().errorCode, 'SESSION_STORAGE_ERROR');
+        expect(currentState().message, contains('ni confirmar su cierre'));
+        expect(currentState().isAuthenticated, isFalse);
+        expect(currentState().session, isNull);
+        expect(container.read(apiSessionTokenProvider), isNull);
+      },
+    );
+
+    test('No revoca nada cuando el guardado es correcto', () async {
+      await controller.login(correo: correo, clave: clave);
+
+      expect(logoutRemote.revokedTokens, isEmpty);
+      expect(currentState().isAuthenticated, isTrue);
     });
   });
 }

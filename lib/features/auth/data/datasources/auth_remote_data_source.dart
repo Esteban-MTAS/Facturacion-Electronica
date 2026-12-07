@@ -4,8 +4,11 @@ import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/network/api_auth_mode.dart';
 
+import '../models/change_password_request.dart';
 import '../models/login_request.dart';
 import '../models/login_response.dart';
+import '../models/password_reset_request.dart';
+import '../models/password_reset_response.dart';
 import '../models/register_request.dart';
 import '../models/user_model.dart';
 
@@ -55,6 +58,49 @@ class AuthRemoteDataSource {
     } on FormatException {
       throw _invalidResponse(response.statusCode);
     } on TypeError {
+      throw _invalidResponse(response.statusCode);
+    }
+  }
+
+  /// `POST /auth/reset` (auth: matrícula). Devuelve la clave temporal.
+  Future<PasswordResetResponse> resetPassword(
+    PasswordResetRequest request,
+  ) async {
+    final response = await _dio.post<dynamic>(
+      ApiEndpoints.resetPassword,
+      data: request.toJson(),
+      options: ApiAuth.options(ApiAuthMode.matricula),
+    );
+
+    final data = _validateResponse(response, expectedStatus: 200);
+
+    try {
+      return PasswordResetResponse.fromJson(data);
+    } on FormatException {
+      throw _invalidResponse(response.statusCode);
+    }
+  }
+
+  /// `POST /auth/cambiar-clave` (auth: token de sesión).
+  ///
+  /// Usa [token] de forma explícita: un HTTP 401 de este endpoint puede
+  /// deberse a la contraseña actual o a la sesión, así que no debe invalidar
+  /// la sesión global automáticamente; lo decide `AuthController`.
+  ///
+  /// El contrato documenta `200 Clave actualizada` sin esquema: solo se
+  /// comprueba el código. Un cuerpo con `ok: false` ya lo rechaza
+  /// `ApiErrorInterceptor`.
+  Future<void> changePassword(
+    ChangePasswordRequest request, {
+    required String token,
+  }) async {
+    final response = await _dio.post<dynamic>(
+      ApiEndpoints.changePassword,
+      data: request.toJson(),
+      options: ApiAuth.explicitSession(token),
+    );
+
+    if (response.statusCode != 200) {
       throw _invalidResponse(response.statusCode);
     }
   }

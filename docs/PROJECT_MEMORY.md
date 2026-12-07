@@ -1,0 +1,118 @@
+# Memoria técnica — FACTURACION-ITLA
+
+Historial de tareas, decisiones técnicas y funcionalidades implementadas. No contiene credenciales.
+
+## Historial
+
+| Tarea | Responsable | Resultado | Referencia |
+|---|---|---|---|
+| REQ-001 | Ambos | Análisis del mandato, la rúbrica y los contratos de la API | Trello |
+| DEV-001 | Ambos | Diagnóstico del entorno Flutter, Dart, Git y Android | Trello |
+| DEV-002 | Charleny | SDK movido a `C:\src\flutter`; PATH y `sky_engine` corregidos | Trello |
+| GIT-001 | Esteban | Repositorio, README, ramas e integración de Charleny | Trello |
+| ADM-001 | Esteban | Registro del equipo en el foro | Trello |
+| ARC-001 | Esteban | Arquitectura Feature-First, Riverpod y GoRouter | PR #1 → `develop`, `docs/ARCHITECTURE.md` |
+| API-001 | Esteban | Cliente Dio y contratos de la API | PR #2 → `develop`, `docs/API_CONTRACTS.md` |
+| AUTH-001 | Esteban | Registro, login, validadores y controlador | PR #3 (enviado por error a `main`) corregido con el PR #4 → `develop`, `docs/AUTHENTICATION.md` |
+| AUTH-002 | Esteban | Persistencia, restauración, expiración, 401, logout y correcciones SEC-001 a 005 | PR #6 → `develop` (`ce6f04b`), `docs/SESSION_MANAGEMENT.md` |
+| UI-001 | Charleny | Diseño inicial: login, registro, `MainShell` y componentes compartidos | `c3321fd` en `develop` |
+| Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
+| AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
+| COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Rama `feature/com-002-videos` (sin commit), `docs/VIDEO_MODULE.md` |
+
+## Decisiones técnicas
+
+### API-001
+
+- `Authorization` envía la credencial directamente, sin `Bearer`, según el contrato del curso.
+- Modos de autenticación explícitos por solicitud (`ApiAuthMode`). Si falta el modo, la solicitud se rechaza.
+- Solo se permite el origen y la ruta de `ApiConfig.baseUrl`. Las redirecciones están desactivadas.
+- Un HTTP 200 con `ok: false` se trata como error.
+- El bloqueo por 429 se comparte en la instancia de Dio y respeta `Retry-After` o `reintentar_en`.
+- Los registros solo incluyen método y código.
+
+### AUTH-001
+
+- El controlador Riverpod (`authControllerProvider`) evita solicitudes simultáneas.
+- `debe_cambiar_clave` produce el estado `passwordChangeRequired`.
+
+### AUTH-002 (6 de diciembre de 2026)
+
+- **Almacenamiento:** flutter_secure_storage 11.2.0 detrás de la abstracción `SecureStorageService`. Claves `auth.session.v1` (sesión) y `auth.session.revoked.v1` (cierre pendiente).
+- **El token global solo contiene tokens validados.** La restauración y el logout usan `ApiAuth.explicitSession(token)`, una autorización limitada a una solicitud que reutiliza el mismo Dio y su protección contra 429 (SEC-003).
+- **Cierre de sesión con escritura anticipada** (`SessionTerminationService`): marca → borrado local → revocación remota → retirada de la marca. Una marca pendiente impide restaurar su sesión y se procesa en el siguiente arranque (SEC-002).
+- Si falla el guardado tras el login, el token se revoca en el servidor y la sesión no se activa (SEC-001).
+- Si el borrado local fue correcto pero la revocación remota no se confirmó, el token **no** se conserva en el dispositivo para reintentar. Se prioriza no almacenar credenciales; el token caduca en `expira`.
+- Al reanudar la aplicación solo se revisa la expiración local, para no consumir la API en cada reanudación.
+- **Android:** se añadieron `dataExtractionRules` porque `allowBackup="false"` no bloquea la transferencia entre dispositivos en Android 12 o superior. `minSdk` se mantiene en 24, compatible con la dependencia (SEC-004).
+- **Integración con las pantallas:** por decisión de Esteban, no se tocaron `app.dart` ni `app_router.dart` para evitar conflictos con UI-001. Se entregó lógica independiente (`AuthRouteGuard`, `authBootstrapProvider`, `AuthSessionScope`) y se documentó la conexión.
+- **Contrato:** `GET /auth/me` no define esquema en OpenAPI; solo se comprueba el código 200.
+- **Riverpod 3:** un `FutureProvider` no puede modificar otros providers durante su construcción, por eso el bootstrap cede el control antes de restaurar.
+
+### Integración UI-001 y DEV-003 (6 de diciembre de 2026)
+
+- **El guard decide toda la navegación de acceso.** Las pantallas no navegan según la sesión; la única excepción es volver al login tras un registro correcto.
+- **Un único listener de mensajes** en `FacturacionApp`, con un `ScaffoldMessenger` raíz. Así se eliminaron los avisos duplicados del registro y los mensajes de expiración siguen visibles tras la redirección.
+- **`AuthRouterRefresh` solo notifica cambios de acceso** (autenticado, cambio obligatorio, reintento pendiente). Refrescar en cada cambio de estado hacía que GoRouter reevaluara la ubicación anterior y deshacía el `pop()` del registro.
+- **Restauración sin conexión** (`AuthState.canRetryRestore`): ante errores temporales se conserva la sesión y la pantalla de carga ofrece reintentar o cerrar sesión, en lugar de enviar al login a un usuario con sesión válida.
+- **`API_NOT_CONFIGURED`:** sin `API_MATRICULA`, el interceptor rechaza la solicitud antes de enviarla y muestra un aviso explícito.
+- **Matrícula en compilación:** `.env` (ignorado por Git) con `--dart-define-from-file`. Queda embebida en la APK, que por eso no se distribuye fuera del equipo.
+- **Identidad visual de Charleny conservada.** Los cambios se limitan a usabilidad, accesibilidad y adaptación (`AuthFormLayout`; parámetros opcionales en `AppTextField`).
+- No se implementaron AUTH-003 ni PER-001. La pestaña Perfil y `/cambiar-clave` son provisionales y solo permiten cerrar la sesión.
+- `PlaceholderScreen` (ARC-001) se eliminó por estar sin uso.
+- **Pruebas en Android sin teléfono:** se añadió `integration_test` (paquete del SDK de Flutter; `pubspec.lock` solo ganó entradas). `integration_test/android_session_test.dart` valida el Android Keystore real con la API simulada: 6 pruebas, la tercera cubre restauración y logout. En el emulador, 6 de 6 aprobadas sobre el código final.
+- **Auditoría de preintegración (6 de diciembre de 2026):** aprobada. Rama sin commits propios (igual que `develop`, `ce6f04b`); 33 archivos, todos de la integración, AUTH-002 y DEV-003; sin cambios en módulos de Charleny (`clients`, `products`, `profile`, `invoices`…); `.env` ignorado y no rastreado; sin credenciales en los cambios. Solo se corrigieron datos de la documentación (tamaño de la APK, estado de `.env`, comando de capturas).
+- **Barra de estado:** las pantallas con fondo azul usan `SystemUiOverlayStyle.light`. El emulador mostró iconos oscuros apenas visibles.
+- **Pruebas físicas de DEV-003 pendientes** por falta de dispositivo (decisión de Esteban: no detener el desarrollo). La tarjeta no se cierra hasta ejecutarlas.
+
+### AUTH-003 (6 de diciembre de 2026)
+
+- **Contrato:** `POST /auth/reset` (matrícula, `{correo}` → `clave_temporal`, válida 1 hora y de un solo uso) y `POST /auth/cambiar-clave` (token, `{nueva, actual?}`, 200 sin esquema). El contrato no dice si la sesión sobrevive al cambio.
+- **Sesión tras el cambio:** se verifica con `GET /auth/me`. Con 200 o un error temporal se conserva; con 401 se cierra en local y se pide un nuevo login. Así la aplicación funciona con cualquiera de los dos comportamientos de la API.
+- **`cambiar-clave` con `ApiAuth.explicitSession`:** su 401 es ambiguo (contraseña actual incorrecta o sesión inválida), por eso no dispara el cierre global y se comprueba antes con `/auth/me`.
+- **Clave temporal solo en memoria**, en un controlador `autoDispose` que la descarta al salir de la pantalla. No se copia al portapapeles ni se guarda en el Keystore; la prueba en el emulador lo verifica.
+- **El cambio no pasa por `AuthStatus.loading`**, para que el router no se refresque durante el envío.
+- **Acceso al cambio voluntario:** botón provisional en la pestaña Perfil de `MainShell` hasta PER-001 (Charleny).
+- **Barra de estado de `MainShell`:** `SystemUiOverlayStyle.dark`. Las capturas de AUTH-003 mostraron que heredaba los iconos claros de las pantallas de autenticación (defecto de DEV-003).
+- **Prueba real (`auth_password_live_test.dart`) aprobada** el 6 de diciembre a las 18:42, con autorización de Esteban. La API **conserva la sesión** tras el cambio y la bitácora del portal registra las 9 llamadas. Exige `AUTH003_LIVE_ENABLED=1` además de las variables de AUTH-001.
+- **`/auth/reset` con un correo sin cuenta en la matrícula** devuelve 404 `USUARIO_NO_EXISTE`, un código que OpenAPI no declara. Los usuarios pertenecen a cada matrícula.
+- **Riesgos aceptados:** la clave temporal es visible (lo exige el mandato), sin `FLAG_SECURE`; el 404 de `/auth/reset` permite enumerar cuentas (comportamiento de la API).
+
+### COM-002 (6 de diciembre de 2026)
+
+- **Formato real:** `GET /videos` (matrícula) devuelve videos de YouTube (`codigo_youtube`, `url`, `embed`, `miniatura`). Comprobado con una lectura real: 8 videos.
+- **Reproducción:** IFrame Player API oficial en un WebView con `youtube_player_iframe` 6.0.4, más «Abrir en YouTube» con `url_launcher` 6.3.3.
+  - Se descartó `youtube_player` 4.x (sucesor) porque exige Flutter ≥3.50.
+  - `youtube_player_iframe` está marcado como sin mantenimiento: hay que migrar al actualizar Flutter.
+  - `pubspec.lock` solo ganó entradas.
+- **La interfaz `VideoPlayback` aísla el WebView:** la pantalla lo crea con `videoPlaybackFactoryProvider` y las pruebas usan un doble. `VideoPlaybackRegistry` impide dos reproducciones simultáneas.
+- **El reproductor se pausa** en segundo plano (`AppLifecycleListener.onHide`) o con otra pantalla encima (`ModalRoute.isCurrent`). Se libera al desmontarse: volver, logout, 401.
+- **Catálogo con `Notifier` síncrono y estado propio** (no `AsyncNotifier`):
+  - evita el reintento automático de Riverpod 3;
+  - permite conservar los videos si falla una actualización (`copyWithPrevious` es interno en Riverpod 3);
+  - comparte la solicitud en curso para no duplicarla.
+- **Acceso provisional** desde el marcador de la pestaña Dashboard (DASH-001, de Esteban). El menú de contenido se acordará con COM-001 y COM-003 (Charleny).
+- **`AppTestHarness` admite `extraOverrides`** para otros módulos. El uso existente no cambia.
+- **Hallazgos en el emulador:**
+  - YouTube devuelve 150/152 («no insertable») también para videos inexistentes, así que el mensaje es neutral.
+  - El WebView no respeta `ClipRRect`.
+  - Al reintentar, el WebView nuevo se crea antes de liberar el anterior, para que la carga se vea de inmediato.
+- **Repetición sobre el código final (7 de diciembre de 2026):** `android_video_test` con `.env`, 2 de 2; capturas rehechas. El primer intento falló porque el emulador, recién arrancado en frío, estaba saturado y YouTube no se inició en 30 s: hay que esperar a que baje la carga antes de probar la reproducción.
+- **Ejecutar `integration_test` con `.env` sobrescribe `app-debug.apk` con la matrícula embebida:** hay que recompilarla sin `--dart-define-from-file` antes de compartirla.
+
+## Lecciones
+
+- Verificar siempre la rama de destino de los PR (`develop`).
+- El tablero de Trello es privado: hay que iniciar sesión en el navegador integrado para consultarlo.
+- La rama de trabajo se crea una vez; para volver a ella se usa `git checkout <rama>` sin `-b`.
+- En este equipo el emulador `Pixel_7_Pro` solo arranca con `-gpu swiftshader_indirect -no-snapshot-load` (unos 54 s); con la GPU automática se queda en `offline`.
+- En PowerShell, `adb exec-out screencap -p > archivo.png` corrompe la imagen: usar `adb shell screencap` seguido de `adb pull`.
+- `flutter test integration_test` sobrescribe `app-debug.apk` con la versión de prueba: recompilar la APK antes de instalarla o compartirla.
+- Las capturas de las pruebas de widget usan una fuente de prueba en los botones; para revisar la tipografía real hay que usar el emulador o un dispositivo.
+- Antes de una prueba real, confirmar en el portal del estudiante («Usuarios») el correo exacto de la cuenta de pruebas. En AUTH-003 se perdieron 4 resets por usar correos sin cuenta: el de AUTH-001 tiene un dígito de más. La pestaña «Llamadas al API» sirve como evidencia de la bitácora.
+- Cada pantalla con fondo propio debe fijar su `SystemUiOverlayStyle`: si no, hereda el de la pantalla anterior.
+- En las pruebas de widget, tras `context.push`, `currentConfiguration.uri` informa la ruta base: hay que comprobar la pantalla visible.
+- Un `SnackBar` que debe sobrevivir a una redirección se muestra con el `ScaffoldMessenger` capturado antes del `await`.
+- Desde Git Bash, `adb pull /sdcard/...` necesita `MSYS_NO_PATHCONV=1`; sin eso la ruta del dispositivo se convierte en una de Windows y no se guarda nada.
+- Python con `-I` ignora `PYTHONIOENCODING`: para texto con emojis hay que escribir en un archivo UTF-8, no en la consola.
+- Las pantallas con WebView no admiten `pumpAndSettle` en `integration_test`: avanzar fotogramas hasta que aparezca el elemento (`pumpUntil`).
