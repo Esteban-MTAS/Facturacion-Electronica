@@ -89,6 +89,17 @@ El inventario ampliado de rutas se encuentra en api_endpoints.dart. La especific
 - Respuesta real del 6 de diciembre de 2026: 8 videos, con exactamente las claves del contrato.
 - Detalle en `docs/VIDEO_MODULE.md`.
 
+### Ubicación de las facturas (FAC-002)
+
+| Endpoint | Campos | Implementación |
+|---|---|---|
+| POST /facturas (token) | `latitud`, `longitud` (number) **obligatorias** | `GeoLocation.toRequestFields()` (la emisión llega con FAC-003) |
+| POST /facturas/{id}/nota-credito y nota-debito (`NotaNueva`) | `latitud`, `longitud` obligatorias | Igual |
+| POST /borradores/{id}/emitir | `latitud`, `longitud` opcionales; tienen prioridad sobre las del borrador | Igual |
+| GET /facturas/cercanas | `latitud`, `longitud` en la consulta; `km` máx. 500 | Mapa (HIS-003, Charleny) |
+
+- El contrato no fija rango ni precisión. La app solo envía lecturas reales del GPS (`docs/LOCATION_MODULE.md`).
+
 ## 6. Configuración HTTP
 
 - Tiempo de conexión: 15 segundos.

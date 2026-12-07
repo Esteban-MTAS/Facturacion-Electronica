@@ -18,7 +18,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | UI-001 | Charleny | Diseño inicial: login, registro, `MainShell` y componentes compartidos | `c3321fd` en `develop` |
 | Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
 | AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
-| COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main` y fusionado el 7 de diciembre), que se corrige con un PR hacia `develop`. `docs/VIDEO_MODULE.md` |
+| COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main`) corregido con el PR #10 → `develop` (`c5da124`), ambos del 7 de diciembre. `docs/VIDEO_MODULE.md` |
+| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Rama `feature/fac-002-gps` (sin commit), `docs/LOCATION_MODULE.md` |
 
 ## Decisiones técnicas
 
@@ -99,6 +100,18 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
   - Al reintentar, el WebView nuevo se crea antes de liberar el anterior, para que la carga se vea de inmediato.
 - **Repetición sobre el código final (7 de diciembre de 2026):** `android_video_test` con `.env`, 2 de 2; capturas rehechas. El primer intento falló porque el emulador, recién arrancado en frío, estaba saturado y YouTube no se inició en 30 s: hay que esperar a que baje la carga antes de probar la reproducción.
 - **Ejecutar `integration_test` con `.env` sobrescribe `app-debug.apk` con la matrícula embebida:** hay que recompilarla sin `--dart-define-from-file` antes de compartirla.
+
+### FAC-002 (7 de diciembre de 2026)
+
+- **Requisito:** el mandato exige la «ubicación real» del teléfono en cada factura; `latitud` y `longitud` son obligatorias en `POST /facturas` y en las notas.
+- **Dependencia:** `geolocator` 14.2.0 (Baseflow). Se prefirió a 14.1.2 porque `geolocator_android` 5.3.0 corrige un cierre al pedir permisos. Sin `permission_handler`.
+- **Permisos:** `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION`; sin ubicación en segundo plano.
+- **Módulo propio** en `lib/features/location/`, sin tocar `invoices` ni el mapa (HIS-003, Charleny). FAC-003 lo usa con `LocationController.obtain()` (lectura de menos de 2 minutos o una nueva) y `toRequestFields()`.
+- **Nunca se inventan coordenadas:** siempre una lectura nueva (sin última posición conocida); se rechazan las simuladas (`isMocked`), las imposibles y (0, 0).
+- **Ubicación aproximada** (Android 12+) aceptada con aviso.
+- **Al volver de los ajustes** (GPS o permiso), la tarjeta repite la lectura.
+- **Acceso provisional** desde el marcador de la pestaña Facturas hasta FAC-001.
+- **Tablero (consulta del 7 de diciembre):** FAC-001 depende de CLI-001 y PRO-001 (Charleny); FAC-002 de DEV-003 y FAC-001; FAC-003 de FAC-001 y FAC-002; DASH-001 de API-001 y FAC-003. Por eso FAC-002 se entrega como módulo independiente.
 
 ## Lecciones
 
