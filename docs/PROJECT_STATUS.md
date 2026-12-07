@@ -4,9 +4,10 @@
 
 ## Tarea actual
 
-**COM-002 — Videos: miniatura y reproducción** (Esteban). Implementado y probado: en el PC con la API simulada y con una lectura real, y en el emulador Android con el catálogo real y la reproducción real de YouTube. Pendiente de publicar.
+**COM-002 — Videos: miniatura y reproducción** (Esteban). Implementado y probado: en el PC con la API simulada y con una lectura real, y en el emulador Android con el catálogo real y la reproducción real de YouTube. Publicado con el **PR #9**, que se fusionó por error en `main` el 7 de diciembre; falta llevarlo a `develop`.
 
-- Rama: `feature/com-002-videos` (base `develop`, `071f44e`). Cambios sin commit.
+- Rama: `feature/com-002-videos` (base `develop`, `071f44e`). Commit `20d70f4`, subido a `origin`.
+- `main` contiene COM-002 y `develop` no. Se corrige con un PR de `feature/com-002-videos` hacia `develop`, sin revertir nada en `main`.
 - Detalle técnico: `docs/VIDEO_MODULE.md`.
 - Hecho:
   - Catálogo `GET /videos` (matrícula) con miniaturas, estados de carga, vacío y error, reintento y actualización.
@@ -57,7 +58,7 @@ Las tarjetas no se han movido: lo decide Esteban.
 
 ## Siguientes actividades (en orden)
 
-1. **Publicar COM-002** (Esteban): revisar el diff, commit, push de `feature/com-002-videos`, PR hacia **`develop`** y revisión de Charleny. Comprobar en el portal («Llamadas al API») los `GET /videos` del 6 y 7 de diciembre.
+1. **Llevar COM-002 a `develop`** (Esteban): PR de `feature/com-002-videos` hacia **`develop`** (corrige el #9, que fue a `main`) y revisión de Charleny. Comprobar en el portal («Llamadas al API») los `GET /videos` del 6 y 7 de diciembre.
 2. **Revisión cruzada de AUTH-003** (Charleny) sobre el PR #8.
 3. **Confirmar la prueba real de AUTH-002** (Esteban): la bitácora muestra un ciclo completo el 6 de diciembre a las 14:39.
 4. **Retirar el archivo basura `t --reporter expanded`** de la raíz del repositorio (Esteban, `git rm`). Entró por error en el commit `c3321fd` de UI-001.

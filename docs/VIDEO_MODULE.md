@@ -13,7 +13,7 @@ Rama: `feature/com-002-videos` (base `develop`, `071f44e`).
 | Reproducción funcional en Android | ✅ | Emulador `Pixel_7_Pro`, Android 17: reproducción automática, pausa, reanudación, pausa en segundo plano y liberación al volver (capturas 2 y 3) |
 | Errores manejados | ✅ | Catálogo: carga, vacío, error de conexión, respuesta inválida, 429 y reintento. Reproductor: error real de YouTube con «Reintentar» y «Abrir en YouTube» (captura 4) |
 | Bitácora | ⏳ | La lectura real `GET /videos` devolvió 200; falta que Esteban confirme las llamadas en «Llamadas al API» del portal |
-| Evidencia (PR, captura o prueba) | ✅ / ⏳ | Pruebas y capturas listas; el PR lo abre Esteban |
+| Evidencia (PR, captura o prueba) | ✅ / ⏳ | Pruebas y capturas listas. PR #9, fusionado por error en `main`; falta el PR de corrección hacia `develop` |
 | Revisión cruzada | ⏳ | Pendiente (Charleny) |
 
 ## 2. Contrato de la API
