@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_route_guard.dart';
 import '../../features/auth/presentation/widgets/logout_confirmation.dart';
+import '../../features/location/presentation/location_routes.dart';
 import '../../features/videos/presentation/video_routes.dart';
 import '../widgets/empty_state_view.dart';
 
@@ -17,6 +18,7 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   static const _dashboard = 0;
+  static const _facturas = 3;
   static const _perfil = 4;
 
   int _indice = 0;
@@ -71,6 +73,16 @@ class _MainShellState extends ConsumerState<MainShell> {
                   mensaje: '${tab.etiqueta} — próximamente',
                   textoAccion: 'Ver videos de facturación',
                   onAccion: () => context.push(VideoRoutes.catalog),
+                )
+              : _indice == _facturas
+              // PROVISIONAL hasta FAC-001 (Esteban): comprobación del permiso
+              // y del GPS (FAC-002). La tarjeta de ubicación pasará al
+              // formulario de la factura.
+              ? EmptyStateView(
+                  icono: tab.icono,
+                  mensaje: '${tab.etiqueta} — próximamente',
+                  textoAccion: 'Comprobar ubicación (GPS)',
+                  onAccion: () => context.push(LocationRoutes.check),
                 )
               : EmptyStateView(
                   icono: tab.icono,

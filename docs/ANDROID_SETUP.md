@@ -163,6 +163,8 @@ Son **7 pruebas** (6 de DEV-003 y 1 de AUTH-003); la tercera recorre dos escenar
 
 Sin `.env`, `flutter test integration_test` ejecuta 8 pruebas y omite 1. Detalle en `docs/VIDEO_MODULE.md` §7 y §8.
 
+**FAC-002:** `integration_test/android_location_test.dart` añade 2 pruebas con el **GPS real** (`geolocator`). Cada una exige preparar su escenario y pasar `--dart-define=LOCATION_SCENARIO=granted` o `disabled`; sin esa variable se omiten. Detalle en `docs/LOCATION_MODULE.md` §7 y §8.
+
 **Importante:** `flutter test integration_test` sustituye `build\app\outputs\flutter-apk\app-debug.apk` por la versión de prueba. Después hay que volver a ejecutar `flutter build apk --debug ...` antes de instalar o compartir la APK.
 
 ### 5.3 Resultados en el emulador (6 de diciembre de 2026)

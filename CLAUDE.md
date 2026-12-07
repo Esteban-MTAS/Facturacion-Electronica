@@ -32,7 +32,7 @@ Instrucciones permanentes para trabajar en este repositorio.
   - El mensaje de commit.
   - El título y la descripción del PR.
 - No incluir líneas de atribución de IA (por ejemplo, «Generated with Claude Code» o «Co-Authored-By: Claude») en mensajes de commit ni en descripciones de Pull Requests.
-- **La rama de integración es `develop`, no `main`.** Los PR #3 y #9 se dirigieron por error a `main` (GitHub lo propone como base) y se corrigieron con otro PR de la misma rama hacia `develop`. Revisar el selector «base» antes de crear el PR.
+- **La rama de integración es `develop`, no `main`.** Los PR #3, #9 y #11 se dirigieron por error a `main` (es la rama por defecto y GitHub la propone como base) y se corrigieron con otro PR de la misma rama hacia `develop`. Entregar el PR como comando `gh pr create --base develop`.
 - No cambiar de rama. No descartar cambios locales.
 
 ## Trello
@@ -43,7 +43,7 @@ Instrucciones permanentes para trabajar en este repositorio.
 
 ## Tecnología
 
-Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · youtube_player_iframe 6.0.4 · url_launcher 6.3.3 · Java 17 · minSdk 24.
+Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · youtube_player_iframe 6.0.4 · url_launcher 6.3.3 · geolocator 14.2.0 · Java 17 · minSdk 24.
 
 No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 
@@ -72,6 +72,12 @@ No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 - Ver `docs/VIDEO_MODULE.md`. `GET /videos` usa matrícula y devuelve videos de YouTube.
 - El catálogo es `videoCatalogProvider`. El reproductor se crea con `videoPlaybackFactoryProvider` (interfaz `VideoPlayback`); en las pruebas, usar los dobles de `test/support/video_test_doubles.dart`.
 - `youtube_player_iframe` no tiene mantenimiento y su sucesor exige Flutter ≥3.50: no migrar sin actualizar Flutter.
+
+### Ubicación (FAC-002)
+
+- Ver `docs/LOCATION_MODULE.md`. Las facturas llevan la ubicación real del teléfono: no inventar ni fijar coordenadas.
+- FAC-003 obtiene la ubicación con `ref.read(locationControllerProvider.notifier).obtain()` justo antes de emitir y no envía la factura si devuelve `null`. Los campos salen de `toRequestFields()`.
+- En las pruebas, usar los dobles de `test/support/location_test_doubles.dart`. No registrar coordenadas en los logs.
 
 ## API: reglas de consumo
 
