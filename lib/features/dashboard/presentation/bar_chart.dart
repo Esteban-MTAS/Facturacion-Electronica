@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/app_theme.dart';
 import '../domain/dashboard_stats.dart';
 
 /// Gráfico de barras sencillo, sin dependencias: altura proporcional al
@@ -76,14 +77,19 @@ class _StatsBarChartState extends State<StatsBarChart> {
                             ? 0.02
                             : (p.total / max).clamp(0.02, 1.0),
                         child: DecoratedBox(
+                          // Barras con el degradado de la marca; la
+                          // elegida se resalta con el color de facturas.
                           decoration: BoxDecoration(
-                            color: _selected == i
-                                ? scheme.secondary
-                                : scheme.primary.withValues(
-                                    alpha: p.total == 0 ? 0.12 : 0.85,
-                                  ),
+                            color: p.total == 0
+                                ? scheme.primary.withValues(alpha: 0.12)
+                                : _selected == i
+                                ? AppSection.clients.color
+                                : null,
+                            gradient: p.total == 0 || _selected == i
+                                ? null
+                                : AppColors.primaryGradient,
                             borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(4),
+                              top: Radius.circular(6),
                             ),
                           ),
                         ),

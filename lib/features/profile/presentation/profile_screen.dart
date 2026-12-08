@@ -6,6 +6,7 @@ import '../../../app/app_theme.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../shared/media/device_services.dart';
 import '../../../shared/widgets/app_feedback.dart';
+import '../../../shared/widgets/soft_ui.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auth_route_guard.dart';
 import '../../auth/presentation/widgets/logout_confirmation.dart';
@@ -107,6 +108,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     final sessionUser = ref.watch(authControllerProvider.select((s) => s.user));
     final profile = ref.watch(profileProvider);
     final user = profile.value ?? sessionUser;
@@ -115,26 +117,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     // Pantalla corta: se construye completa (sin carga perezosa).
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
             child: Stack(
               children: [
-                CircleAvatar(
-                  radius: 52,
-                  backgroundColor: AppColors.navy,
-                  foregroundImage: fotoUrl == null
-                      ? null
-                      : NetworkImage(fotoUrl),
-                  onForegroundImageError: fotoUrl == null ? null : (_, _) {},
-                  child: Text(
-                    name.isEmpty ? '?' : name[0].toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 36,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                // Aro con el degradado de la marca alrededor de la foto.
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppColors.primaryGradient,
+                    boxShadow: p.glow,
+                  ),
+                  child: CircleAvatar(
+                    radius: 52,
+                    backgroundColor: AppSection.profile.color,
+                    foregroundImage: fotoUrl == null
+                        ? null
+                        : NetworkImage(fotoUrl),
+                    onForegroundImageError: fotoUrl == null ? null : (_, _) {},
+                    child: Text(
+                      name.isEmpty ? '?' : name[0].toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 36,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -149,7 +160,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     key: const Key('profile-photo'),
                     tooltip: 'Cambiar foto de perfil',
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.green,
+                      backgroundColor: AppSection.verify.color,
+                      foregroundColor: Colors.white,
+                      side: BorderSide(color: p.background, width: 3),
                     ),
                     onPressed: _uploading
                         ? null
@@ -177,27 +190,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Text(
               'Matrícula ${user.matricula}',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: p.muted),
             ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           _MenuGroup(
             title: 'Contenido',
             items: [
               _MenuItem(
                 Icons.newspaper_rounded,
                 'Noticias',
+                AppSection.news,
                 () => context.push(NewsRoutes.list),
               ),
               _MenuItem(
-                Icons.play_circle_outline_rounded,
+                Icons.play_arrow_rounded,
                 'Videos',
+                AppSection.videos,
                 () => context.push(VideoRoutes.catalog),
               ),
               _MenuItem(
-                Icons.forum_outlined,
+                Icons.forum_rounded,
                 'Foro de la comunidad',
+                AppSection.forum,
                 () => context.push(ForumRoutes.list),
               ),
             ],
@@ -206,13 +220,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             title: 'Herramientas',
             items: [
               _MenuItem(
-                Icons.map_outlined,
+                Icons.map_rounded,
                 'Mapa de facturas',
+                AppSection.map,
                 () => context.push(InvoiceRoutes.map),
               ),
               _MenuItem(
-                Icons.verified_outlined,
+                Icons.verified_rounded,
                 'Verificar una factura',
+                AppSection.verify,
                 () => context.push(InvoiceRoutes.verify),
               ),
             ],
@@ -223,9 +239,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _MenuItem(
                 Icons.lock_reset_rounded,
                 'Cambiar contraseña',
+                AppSection.account,
                 () => context.push(AuthRoutes.accountPassword),
               ),
-              _MenuItem(Icons.logout_rounded, 'Cerrar sesión', _logout),
+              _MenuItem(
+                Icons.logout_rounded,
+                'Cerrar sesión',
+                AppSection.videos,
+                _logout,
+              ),
             ],
           ),
         ],
@@ -237,9 +259,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 class _MenuItem {
   final IconData icon;
   final String label;
+  final AppSection section;
   final VoidCallback onTap;
 
-  const _MenuItem(this.icon, this.label, this.onTap);
+  const _MenuItem(this.icon, this.label, this.section, this.onTap);
 }
 
 class _MenuGroup extends StatelessWidget {
@@ -261,19 +284,28 @@ class _MenuGroup extends StatelessWidget {
             child: Text(
               title,
               style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.outline,
+                color: AppPalette.of(context).muted,
               ),
             ),
           ),
-          Card(
+          SoftCard(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 for (final (i, item) in items.indexed) ...[
-                  if (i > 0) const Divider(height: 1, indent: 56),
+                  if (i > 0) const Divider(height: 1, indent: 72),
                   ListTile(
-                    leading: Icon(item.icon),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    leading: IconTile(
+                      icon: item.icon,
+                      color: item.section.color,
+                      size: 40,
+                      iconSize: 20,
+                    ),
                     title: Text(item.label),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: item.onTap,

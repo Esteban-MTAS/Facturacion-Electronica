@@ -5,6 +5,7 @@ import '../../../../app/app_theme.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../shared/media/device_services.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/invoice_history_controller.dart';
 import '../../domain/repositories/invoice_history_repository.dart';
 
@@ -95,7 +96,7 @@ class _InvoiceVerifyScreenState extends ConsumerState<InvoiceVerifyScreen> {
             ),
             if (result != null) ...[
               const SizedBox(height: 20),
-              Card(
+              SoftCard(
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -110,7 +111,7 @@ class _InvoiceVerifyScreenState extends ConsumerState<InvoiceVerifyScreen> {
                                 : Icons.gpp_bad_outlined,
                             size: 32,
                             color: result.valida
-                                ? AppColors.green
+                                ? AppPalette.of(context).success
                                 : theme.colorScheme.error,
                           ),
                           const SizedBox(width: 12),

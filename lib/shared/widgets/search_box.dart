@@ -64,12 +64,6 @@ class _SearchBoxState extends State<SearchBox> {
                 icon: const Icon(Icons.close_rounded),
                 onPressed: _clear,
               ),
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: BorderSide.none,
-        ),
       ),
     );
   }

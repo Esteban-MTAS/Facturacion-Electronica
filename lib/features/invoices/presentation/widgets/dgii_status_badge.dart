@@ -4,12 +4,16 @@ import '../../../../app/app_theme.dart';
 import '../../domain/entities/issued_invoice.dart';
 
 /// Color e icono de cada estado DGII.
-(IconData, Color) dgiiStatusStyle(DgiiStatus estado, ColorScheme scheme) {
+///
+/// Los colores salen de [AppPalette], así que se leen en modo claro y oscuro.
+(IconData, Color) dgiiStatusStyle(DgiiStatus estado, BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  final p = AppPalette.of(context);
   return switch (estado) {
-    DgiiStatus.aceptado => (Icons.check_circle_rounded, AppColors.green),
+    DgiiStatus.aceptado => (Icons.check_circle_rounded, p.success),
     DgiiStatus.aceptadoConObservaciones => (
       Icons.check_circle_outline_rounded,
-      const Color(0xFF8A6D00),
+      p.warning,
     ),
     DgiiStatus.rechazado => (Icons.cancel_rounded, scheme.error),
     DgiiStatus.enviado => (Icons.schedule_rounded, scheme.primary),
@@ -33,10 +37,7 @@ class DgiiStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = dgiiStatusStyle(
-      estado,
-      Theme.of(context).colorScheme,
-    );
+    final (icon, color) = dgiiStatusStyle(estado, context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

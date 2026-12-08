@@ -10,6 +10,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/search_box.dart';
+import '../../../shared/widgets/soft_ui.dart';
 import '../application/forum_providers.dart';
 import '../domain/forum.dart';
 import 'forum_routes.dart';
@@ -359,7 +360,7 @@ class _ForumQuestionScreenState extends ConsumerState<ForumQuestionScreen> {
                 data: (q) => ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(
+                    SoftCard(
                       margin: EdgeInsets.zero,
                       child: Padding(
                         padding: const EdgeInsets.all(16),

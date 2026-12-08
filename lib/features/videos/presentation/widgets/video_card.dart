@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../domain/entities/video.dart';
 import 'video_thumbnail.dart';
 
@@ -11,7 +12,7 @@ class VideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Semantics(

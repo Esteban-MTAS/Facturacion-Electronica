@@ -9,7 +9,11 @@ import 'package:facturacion_electronica/shared/media/device_services.dart';
 import 'package:facturacion_electronica/shared/navigation/main_shell.dart';
 
 import '../support/app_test_harness.dart';
+
+import 'package:facturacion_electronica/features/invoices/domain/entities/issued_invoice.dart';
+
 import '../support/auth_test_doubles.dart';
+import '../support/module_test_doubles.dart';
 
 class _RecordingUrlOpener implements UrlOpener {
   final List<String> opened = [];
@@ -102,6 +106,33 @@ void main() {
     await _tap(tester, find.byKey(const Key('detail-whatsapp')));
     expect(app.modules.history.shareCalls.single, ('f1', 72));
     expect(opener.opened.single, 'https://wa.me/?text=abc');
+
+    await app.dispose(tester);
+  });
+
+  testWidgets('Detalle: no repite «Aceptado», pero sí el motivo de rechazo', (
+    tester,
+  ) async {
+    final app = AppTestHarness();
+    app.modules.history.invoices = [
+      sampleRecord().copyWith(mensajeDgii: 'Aceptado'),
+      sampleRecord(
+        id: 'f9',
+        ncf: 'E320000000009',
+        estado: DgiiStatus.rechazado,
+      ).copyWith(mensajeDgii: 'Rechazado: RNC del comprador inválido'),
+    ];
+    await app.saveStoredSession(fakeSession());
+    await app.pumpApp(tester);
+
+    await _tapText(tester, 'Facturas');
+    await _tap(tester, find.byKey(const Key('invoice-record-f1')));
+    expect(find.text('Aceptado'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(const Key('invoice-record-f9')));
+    expect(find.text('Rechazado: RNC del comprador inválido'), findsOneWidget);
 
     await app.dispose(tester);
   });

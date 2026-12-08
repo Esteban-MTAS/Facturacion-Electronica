@@ -1,10 +1,10 @@
 # Estado del proyecto — FACTURACION-ITLA
 
-Última actualización: 8 de diciembre de 2026 (aplicación completa).
+Última actualización: 8 de diciembre de 2026 (icono del equipo y rediseño visual).
 
 ## Tarea actual
 
-**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado y probado con dobles; pendiente de commit y PR hacia `develop`, en la misma rama que FAC-003.
+**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado en el commit `61755c0` y fusionado en `develop` con el **PR #16**. El PR se fusionó solo con ese commit. Los tres commits siguientes de la misma rama están en el **PR #17**: `463c871` (ajustes del recorrido), `cd49607` (icono y rediseño) y `9cc57d5` (tablero).
 
 - Rama: `feature/fac-003-emission` (base `develop`, `29a7a9a`).
 - **FAC-003**: emisión con ubicación y `uid`, resultado y estado DGII. Detalle en `docs/INVOICE_ISSUE.md`. Prueba real autorizada: 32 `E320000002032` y 31 `E310000002013`, ambas aceptadas.
@@ -18,9 +18,25 @@
 - Navegación de cinco pestañas: Dashboard, Facturas, Clientes, Productos y Perfil.
 - Pruebas nuevas: dobles de todos los módulos en el arnés, más datos, controladores y app completa (`docs/APP_MODULES.md` §10).
 - Verificación del 8 de diciembre:
-  - `dart format`, `flutter analyze` (sin issues), `flutter test` (448 pasan, 5 omitidas por ser pruebas reales) y `git diff --check`, todo limpio.
-  - APK release arm64 de 20,1 MB (`build/app/outputs/flutter-apk/app-release.apk`), firmada con la clave de depuración.
-  - **Sin prueba en el emulador ni en teléfono**: los módulos nuevos no se han probado contra la API real desde la app.
+  - `dart format`, `flutter analyze` (sin issues), `flutter test` (449 pasan tras las correcciones del recorrido, 5 omitidas por ser pruebas reales) y `git diff --check`, todo limpio.
+  - La APK release arm64 se recompiló el 8 de diciembre a las 10:37 con `--dart-define-from-file=.env` (21 MB, SHA-1 `e90b6a5f…`); se comprobó que lleva la matrícula. Una APK anterior a esa hora no la lleva y falla con `API_NOT_CONFIGURED`. Va firmada con la clave de depuración.
+- Recorrido en el emulador (Pixel 7 Pro, APK de depuración con `.env`), API real y **solo lectura**:
+  - Funcionan: dashboard, lista y detalle de facturas, visor del PDF con QR, mapa (2 marcadores), verificación de `E310000002013`, productos, perfil, noticias con detalle y foro con detalle.
+  - No se probó lo que escribe en la API: crear productos, compartir, adjuntar, subir foto, preguntar y responder.
+  - Corregido tras el recorrido:
+    - Campos invisibles sobre el fondo (formulario de producto, verificar y preguntar en el foro): `shared/widgets/fields_on_background.dart`.
+    - La atribución de OpenStreetMap quedaba bajo la barra de gestos.
+    - El detalle repetía «Aceptado» debajo de «Aceptada por la DGII»; el motivo de un rechazo sí se muestra. Prueba nueva en `test/app/modules_app_test.dart`.
+  - El PDF muestra un logo de relleno porque la empresa no tiene logo configurado en `/empresa`.
+
+### Icono y rediseño visual (tercer commit de la rama)
+
+- **Icono** con las caras de Esteban y Charleny, variante «Claro» elegida por Esteban. Es un icono adaptable de Android; la imagen maestra está en `docs/branding/`.
+- **Rediseño** con el estilo minimalista de la plantilla de Figma que pasó Esteban (solo el estilo): tarjetas y botones en relieve, degradado cian-índigo en la acción principal, iconos de color por sección y barra inferior propia.
+- **Modo claro y oscuro** según el teléfono (`ThemeMode.system`).
+- Detalle en `docs/VISUAL_STYLE.md`.
+- Se eliminó `FieldsOnBackground`: el tema nuevo resuelve los campos sobre el fondo.
+- El detalle de factura pasó a `SingleChildScrollView`, porque con las tarjetas nuevas sus botones quedaban fuera de la ventana de prueba.
 
 ### Integrado hoy en `develop`
 
@@ -36,25 +52,25 @@
 - **COM-002** está en `develop` con el **PR #10**; faltan confirmar los `GET /videos` en el portal y la revisión cruzada.
 - **AUTH-003** está en `develop` con el **PR #8**; falta la revisión cruzada.
 
-## Estado del tablero (consulta del 7 de diciembre de 2026)
+## Estado del tablero (consulta del 8 de diciembre de 2026)
 
 | Lista | Tarjetas |
 |---|---|
-| Completado (13) | REQ-001, DEV-001, DEV-002, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, DEV-003, COM-002 |
-| En pruebas | FAC-002 |
-| En progreso (Charleny) | CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001, COM-001, COM-003 |
-| Por hacer | FAC-001, FAC-003, DASH-001 (Esteban), UI-002 (Ambos) |
-| Backlog | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), REL-001 (Esteban), ENT-002 (Charleny) |
+| Completado (24) | REQ-001, DEV-001, DEV-002, DEV-003, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, COM-001, COM-002, COM-003, FAC-001, FAC-002, CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001 |
+| En progreso | FAC-003, DASH-001 (Esteban), UI-002 (Ambos) |
+| Por hacer | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), ENT-002 (Charleny), REL-001 (Esteban) |
+
+Las tres tarjetas en progreso cumplen sus criterios de aceptación. FAC-003 y DASH-001 ya están en `develop` (PR #16); UI-002 está en el PR #17 (commit `cd49607`). Pueden pasar a Completado cuando se fusione el PR #17 y Charleny haga la revisión cruzada que pide cada tarjeta. A UI-002 le falta además que Esteban revise el rediseño en el teléfono.
 
 Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charleny); FAC-003 ← FAC-001 y FAC-002; DASH-001 ← API-001 y FAC-003. Las tarjetas no se han movido: lo decide Esteban.
 
 ## Siguientes actividades (en orden)
 
-1. **Ajustes visuales** (Esteban) sobre las pantallas nuevas.
-2. **Publicar** (Esteban): commit, push y PR hacia `develop` con `gh pr create --base develop`.
+1. **Revisar el rediseño** en el teléfono, en modo claro y oscuro (APK release universal de las 11:45, SHA-1 `cc10938c…`, con el icono y el rediseño). Esteban puede mandar más referencias.
+2. **Fusionar el PR #17** tras la revisión de Charleny.
 3. **Prueba en teléfono físico** con la APK release: GPS, cámara (perfil y adjuntos), mapa, PDF, WhatsApp y correo.
 4. **Entregables que no son código**:
-   - Icono con las caras del equipo (hacen falta las fotos).
+   - Pantalla nativa de arranque a juego con el icono (opcional; hoy es la blanca de Flutter).
    - Video de demostración.
    - Documento PDF con los QR.
    - Enlace de descarga de la APK.
@@ -78,7 +94,7 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 - FAC-002: sin prueba en teléfono físico. `isMocked` no detecta un dispositivo modificado.
 - `youtube_player_iframe` está marcado como «no longer maintained»; su sucesor exige Flutter ≥3.50. Ver `docs/VIDEO_MODULE.md` §10.
 - La reproducción depende de YouTube: si un video no se puede insertar, queda la opción «Abrir en YouTube».
-- Las únicas operaciones reales contra la API se han hecho desde el PC (pruebas reales); ninguna desde la APK.
+- Las operaciones reales que escriben en la API se han hecho desde el PC o con la emisión autorizada de FAC-003; desde la APK solo se han hecho consultas.
 - Tras el cambio de contraseña, el token anterior sigue siendo válido en la API real. Otras sesiones abiertas probablemente tampoco se cierran; no se ha comprobado.
 - La clave temporal se ve en pantalla sin `FLAG_SECURE`: puede quedar en capturas o en la vista de aplicaciones recientes.
 - El 404 de `/auth/reset` revela si un correo está registrado (comportamiento de la API).

@@ -9,6 +9,7 @@ import '../../../../shared/media/device_services.dart';
 import '../../../../shared/widgets/app_feedback.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/invoice_history_controller.dart';
 import '../../application/invoice_status_controller.dart';
 import '../../domain/decimal_amount.dart';
@@ -221,7 +222,10 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
       mensaje = status.invoice.mensajeDgii ?? mensaje;
       polling = status.polling;
     }
-    final (icon, color) = dgiiStatusStyle(estado, theme.colorScheme);
+    // La DGII suele responder solo «Aceptado»: no se repite el estado. Un
+    // mensaje con más palabras (por ejemplo, un motivo de rechazo) se muestra.
+    if (_repeatsStatus(mensaje, estado)) mensaje = null;
+    final (icon, color) = dgiiStatusStyle(estado, context);
     final fecha = AppDate.fromApi(
       record.fechaEmision ?? record.creado?.toIso8601String(),
     );
@@ -230,238 +234,246 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(icon, color: color, size: 30),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            estado.label,
-                            key: const Key('detail-status'),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: color,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (mensaje != null) ...[
-                      const SizedBox(height: 6),
-                      Text(mensaje, style: theme.textTheme.bodySmall),
-                    ],
-                    if (polling) ...[
-                      const SizedBox(height: 10),
-                      const LinearProgressIndicator(),
-                    ],
-                    const Divider(height: 28),
-                    Text('NCF', style: theme.textTheme.bodySmall),
-                    SelectableText(
-                      record.ncf,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        '${record.tipoEcf} · ${record.tipoNombre}',
-                        if (fecha.isNotEmpty) fecha,
-                        if (record.anulada) 'Anulada',
-                      ].join('  ·  '),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    Text('Cliente', style: theme.textTheme.bodySmall),
-                    Text(
-                      record.clienteLabel,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    if (record.razonSocialReceptor != null &&
-                        record.rncReceptor != null)
-                      Text(
-                        'RNC ${record.rncReceptor}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    if (record.direccionReceptor != null)
-                      Text(
-                        record.direccionReceptor!,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Detalle', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    if (record.items.isEmpty)
-                      Text(
-                        'La API no devolvió los productos de esta factura.',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    for (final item in record.items)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.descripcion,
-                                    style: theme.textTheme.bodyMedium,
-                                  ),
-                                  Text(
-                                    '${DecimalAmount.quantity(item.cantidad)} × ${DecimalAmount.money(item.precioUnitario)}'
-                                    '${item.tasaItbis == 0 ? ' · Exento' : ' · ITBIS ${item.tasaItbis} %'}',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
+        // Contenido corto: se construye completo (sin carga perezosa), como
+        // Perfil y los formularios.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SoftCard(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(icon, color: color, size: 30),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              estado.label,
+                              key: const Key('detail-status'),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
-                              DecimalAmount.money(item.subtotal),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      if (mensaje != null) ...[
+                        const SizedBox(height: 6),
+                        Text(mensaje, style: theme.textTheme.bodySmall),
+                      ],
+                      if (polling) ...[
+                        const SizedBox(height: 10),
+                        const LinearProgressIndicator(),
+                      ],
+                      const Divider(height: 28),
+                      Text('NCF', style: theme.textTheme.bodySmall),
+                      SelectableText(
+                        record.ncf,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          letterSpacing: 0.5,
                         ),
                       ),
-                    const Divider(height: 24),
-                    _AmountRow('Subtotal', record.subtotal),
-                    _AmountRow('ITBIS', record.totalItbis),
-                    _AmountRow('Total', record.total, emphasis: true),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('detail-pdf'),
-              onPressed: () => context.push(InvoiceRoutes.pdf(record.id)),
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Ver PDF'),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('detail-whatsapp'),
-                    onPressed: _sharing
-                        ? null
-                        : () => _share(_ShareTarget.whatsapp),
-                    icon: const Icon(Icons.chat_outlined),
-                    label: const Text('WhatsApp'),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          '${record.tipoEcf} · ${record.tipoNombre}',
+                          if (fecha.isNotEmpty) fecha,
+                          if (record.anulada) 'Anulada',
+                        ].join('  ·  '),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      Text('Cliente', style: theme.textTheme.bodySmall),
+                      Text(
+                        record.clienteLabel,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      if (record.razonSocialReceptor != null &&
+                          record.rncReceptor != null)
+                        Text(
+                          'RNC ${record.rncReceptor}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      if (record.direccionReceptor != null)
+                        Text(
+                          record.direccionReceptor!,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _sharing
-                        ? null
-                        : () => _share(_ShareTarget.email),
-                    icon: const Icon(Icons.mail_outline_rounded),
-                    label: const Text('Correo'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.outlined(
-                  key: const Key('detail-copy-link'),
-                  tooltip: 'Copiar enlace',
-                  onPressed: _sharing ? null : () => _share(_ShareTarget.copy),
-                  icon: const Icon(Icons.link_rounded),
-                ),
-              ],
-            ),
-            if (record.hasLocation) ...[
-              const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: () =>
-                    context.push(InvoiceRoutes.map, extra: record.id),
-                icon: const Icon(Icons.place_outlined),
-                label: const Text('Ver dónde se emitió'),
               ),
-            ],
-            const SizedBox(height: 16),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Adjuntos (${record.adjuntos.length}/5)',
-                            style: theme.textTheme.titleMedium,
+              const SizedBox(height: 12),
+              SoftCard(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Detalle', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (record.items.isEmpty)
+                        Text(
+                          'La API no devolvió los productos de esta factura.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      for (final item in record.items)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.descripcion,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                    Text(
+                                      '${DecimalAmount.quantity(item.cantidad)} × ${DecimalAmount.money(item.precioUnitario)}'
+                                      '${item.tasaItbis == 0 ? ' · Exento' : ' · ITBIS ${item.tasaItbis} %'}',
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                DecimalAmount.money(item.subtotal),
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ],
                           ),
                         ),
-                        if (_uploading)
-                          const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                      ],
+                      const Divider(height: 24),
+                      _AmountRow('Subtotal', record.subtotal),
+                      _AmountRow('ITBIS', record.totalItbis),
+                      _AmountRow('Total', record.total, emphasis: true),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                key: const Key('detail-pdf'),
+                onPressed: () => context.push(InvoiceRoutes.pdf(record.id)),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Ver PDF'),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('detail-whatsapp'),
+                      onPressed: _sharing
+                          ? null
+                          : () => _share(_ShareTarget.whatsapp),
+                      icon: const Icon(Icons.chat_outlined),
+                      label: const Text('WhatsApp'),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Fotos del recibo, la firma del cliente o la entrega.',
-                      style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _sharing
+                          ? null
+                          : () => _share(_ShareTarget.email),
+                      icon: const Icon(Icons.mail_outline_rounded),
+                      label: const Text('Correo'),
                     ),
-                    const SizedBox(height: 12),
-                    if (record.adjuntos.isNotEmpty)
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    key: const Key('detail-copy-link'),
+                    tooltip: 'Copiar enlace',
+                    onPressed: _sharing
+                        ? null
+                        : () => _share(_ShareTarget.copy),
+                    icon: const Icon(Icons.link_rounded),
+                  ),
+                ],
+              ),
+              if (record.hasLocation) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () =>
+                      context.push(InvoiceRoutes.map, extra: record.id),
+                  icon: const Icon(Icons.place_outlined),
+                  label: const Text('Ver dónde se emitió'),
+                ),
+              ],
+              const SizedBox(height: 16),
+              SoftCard(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          for (final a in record.adjuntos)
-                            _AttachmentThumb(
-                              attachment: a,
-                              onRemove: () => _removeAttachment(a),
+                          Expanded(
+                            child: Text(
+                              'Adjuntos (${record.adjuntos.length}/5)',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                          if (_uploading)
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                         ],
                       ),
-                    if (record.adjuntos.isNotEmpty) const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('detail-attach'),
-                      onPressed: _uploading || record.adjuntos.length >= 5
-                          ? null
-                          : _attach,
-                      icon: const Icon(Icons.add_a_photo_outlined),
-                      label: Text(
-                        record.adjuntos.length >= 5
-                            ? 'Máximo 5 adjuntos'
-                            : 'Adjuntar foto',
+                      const SizedBox(height: 4),
+                      Text(
+                        'Fotos del recibo, la firma del cliente o la entrega.',
+                        style: theme.textTheme.bodySmall,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      if (record.adjuntos.isNotEmpty)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final a in record.adjuntos)
+                              _AttachmentThumb(
+                                attachment: a,
+                                onRemove: () => _removeAttachment(a),
+                              ),
+                          ],
+                        ),
+                      if (record.adjuntos.isNotEmpty)
+                        const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const Key('detail-attach'),
+                        onPressed: _uploading || record.adjuntos.length >= 5
+                            ? null
+                            : _attach,
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: Text(
+                          record.adjuntos.length >= 5
+                              ? 'Máximo 5 adjuntos'
+                              : 'Adjuntar foto',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -558,4 +570,13 @@ class _AmountRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `true` si el mensaje de la DGII es una sola palabra que repite el estado
+/// («Aceptado» frente a «Aceptada por la DGII»).
+bool _repeatsStatus(String? mensaje, DgiiStatus estado) {
+  final text = mensaje?.trim().toLowerCase() ?? '';
+  if (text.isEmpty) return true;
+  if (text.contains(' ') || text.length < 6) return false;
+  return estado.label.toLowerCase().startsWith(text.substring(0, 6));
 }

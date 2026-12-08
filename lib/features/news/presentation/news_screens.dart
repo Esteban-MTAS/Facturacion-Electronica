@@ -8,6 +8,7 @@ import '../../../shared/media/device_services.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/soft_ui.dart';
 import '../application/news_providers.dart';
 import '../domain/news.dart';
 import 'news_routes.dart';
@@ -92,7 +93,7 @@ class _NewsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
