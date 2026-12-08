@@ -17,8 +17,10 @@ Productos, FAC-001 parte 2, «Mis facturas», adjuntos, dashboard, noticias, for
 | `/productos/nuevo`, `/productos/:productoId/editar` | Formulario de producto (`extra`: `Product`) | `products/presentation/screens/product_form_screen.dart` |
 | `/noticias`, `/noticias/:noticiaId` | Noticias y detalle | `news/presentation/news_screens.dart` |
 | `/foro`, `/foro/preguntar`, `/foro/pregunta/:preguntaId` | Foro | `forum/presentation/forum_screens.dart` |
+| `/empresa` | Mi empresa: datos y logo de los PDF (EXT-001) | `company/presentation/company_screen.dart` |
+| `/tasas` | Tasas de cambio y conversor (EXT-001) | `rates/presentation/rates_screen.dart` |
 
-El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar contraseña y Cerrar sesión. El Dashboard tiene accesos rápidos a Facturar, Mapa, Noticias, Foro y Videos.
+El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Mi empresa, Tasas de cambio, Cambiar contraseña y Cerrar sesión. El Dashboard tiene accesos rápidos a Facturar, Mapa, Noticias, Foro y Videos.
 
 ## 2. Infraestructura compartida
 
@@ -90,6 +92,22 @@ El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar 
 - Datos de `GET /auth/me` (si falla, se usan los de la sesión).
 - Foto: `POST /auth/me/foto` (multipart `foto`, tomada con la cámara o elegida de la galería) y `DELETE /auth/me/foto`.
 
+## 8 bis. Extras: Mi empresa y tasas de cambio (EXT-001)
+
+Decisión de Esteban del 8 de diciembre (ver `docs/EXTRAS.md`).
+
+- **Mi empresa** (`lib/features/company/`):
+  - `GET /empresa` y `PUT /empresa` con token de sesión. Se envían todos los campos del formulario; uno vacío borra el dato, como dice el contrato.
+  - Razón social obligatoria (2 a 120), nombre comercial (120), dirección (250), teléfono, correo y sitio web (con `https://`), validados antes de enviar.
+  - Logo: `POST /empresa/logo` (multipart `logo`, cámara o galería a 800 px como máximo, menos de 6 MB) y `DELETE /empresa/logo`. Después se vuelve a leer la empresa.
+  - El RNC impreso lo fija la API (`rnc_impreso`) y solo se muestra.
+  - Si la empresa no está configurada, la pantalla avisa de que los PDF muestran el nombre y el correo del usuario.
+- **Tasas de cambio** (`lib/features/rates/`):
+  - `GET /tasas` al entrar: monedas contra el peso (formato real comprobado el 8 de diciembre con dos lecturas: 11 monedas, base `DOP`).
+  - Conversor: el monto se valida en centésimas (`DecimalAmount`) y la API hace la conversión (`?monto&de&a`) solo al pulsar «Convertir». El teléfono no calcula con `double`.
+  - Tasas menores que 1 (yen, peso colombiano) se muestran con cuatro decimales.
+- Los dos controladores son `Notifier` con estado propio y sin reintentos automáticos.
+
 ## 9. Android
 
 - `<queries>` para abrir enlaces `https`, `mailto` y la cámara (`IMAGE_CAPTURE`).
@@ -104,6 +122,8 @@ El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar 
 - `test/features/modules/module_data_test.dart`:
   - Modelos y contrato HTTP con Dio simulado: productos, facturas, PDF, compartir, estadísticas, noticias y foro.
 - `test/features/modules/module_controllers_test.dart`: controladores de productos y de la lista de facturas, y validadores.
+- `test/features/extras/`: contrato de `/tasas` y `/empresa`, controladores y la política sin reintentos.
+- `test/app/extras_app_test.dart`: Mi empresa (validación y guardado) y tasas (lista y conversión) desde el perfil.
 - `test/app/modules_app_test.dart`:
   - Dashboard.
   - Crear un producto.

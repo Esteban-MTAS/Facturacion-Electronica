@@ -32,6 +32,10 @@ import '../../features/videos/presentation/screens/video_player_screen.dart';
 import '../../features/videos/presentation/screens/videos_screen.dart';
 import '../../features/videos/presentation/video_routes.dart';
 import '../../shared/navigation/main_shell.dart';
+import '../../features/company/presentation/company_routes.dart';
+import '../../features/company/presentation/company_screen.dart';
+import '../../features/rates/presentation/rates_routes.dart';
+import '../../features/rates/presentation/rates_screen.dart';
 
 /// Router de la aplicación.
 ///
@@ -212,6 +216,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ForumQuestionScreen(
           questionId: state.pathParameters[ForumRoutes.idParam]!,
         ),
+      ),
+      // EXT-001: Mi empresa (datos y logo de los PDF) y tasas de cambio.
+      GoRoute(
+        path: CompanyRoutes.company,
+        name: 'mi-empresa',
+        builder: (context, state) => const CompanyScreen(),
+      ),
+      GoRoute(
+        path: RatesRoutes.rates,
+        name: 'tasas',
+        builder: (context, state) => const RatesScreen(),
       ),
     ],
   );
