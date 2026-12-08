@@ -24,6 +24,7 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | CLI-001 | Charleny; corrección de Esteban (con Claude) | Clientes: lista con búsqueda, alta, edición, eliminación y consulta de RNC en la DGII | PR #14 (`bfb9c36`, módulo parcial de Charleny) y PR #15 (`55b34f7`: contrato `rnc`, rutas, búsqueda, consulta de RNC y pruebas) → `develop` (`e325585`) |
 | FAC-003 | Esteban (con Claude) | Emisión con ubicación y `uid`, resultado y consulta del estado DGII | Rama `feature/fac-003-emission`, PR pendiente. `docs/INVOICE_ISSUE.md` |
 | PRO-001, FAC-001 (parte 2), HIS-001/002/003, ADJ-001, DASH-001, COM-001, COM-003, PER-001 | Esteban (con Claude), con autorización para las tarjetas de Charleny | Aplicación completa: productos, catálogos en la factura, «Mis facturas» con PDF, compartir, mapa y verificación, adjuntos, dashboard, noticias, foro y perfil con foto | Rama `feature/fac-003-emission`, PR pendiente. `docs/APP_MODULES.md` |
+| REL-001 | Esteban (con Claude) | APK release 1.0.0 firmada con clave propia y publicada en Google Drive; falta la prueba en otro teléfono | `docs/RELEASE.md` |
 
 ## Decisiones técnicas
 
@@ -171,6 +172,13 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - La app sigue el modo claro u oscuro del teléfono (`ThemeMode.system`). Los colores salen de `AppPalette` y `AppSection`. Detalle en `docs/VISUAL_STYLE.md`.
 - `FieldsOnBackground` se eliminó: los campos del tema nuevo se ven igual sobre el fondo que dentro de una tarjeta.
 
+### REL-001 (8 de diciembre de 2026)
+
+- Decisiones de Esteban: clave de firma propia, mantener el paquete `com.example.facturacion_electronica` y publicar en Google Drive (el repositorio de GitHub es privado).
+- `build.gradle.kts` lee `android/key.properties` si existe; si no, firma con la clave de depuración, así cualquiera del equipo puede compilar sin el keystore. El keystore y `key.properties` quedan fuera del repositorio.
+- Se publica la APK universal (unos 58 MB) para que instale en cualquier teléfono con Android 7 o superior.
+- El enlace se comprobó sin sesión: la página de Drive y la descarga directa sirven el mismo archivo.
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
@@ -202,3 +210,4 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Para dar a todos los botones un degradado o un relieve desde el tema se usa `ButtonStyle.backgroundBuilder`. Un botón concreto vuelve al fondo normal con `backgroundBuilder: (context, states, child) => child!`.
 - Para revisar el modo oscuro en el emulador se usa `adb shell cmd uimode night yes` (`no` para volver al claro). La app cambia sin reiniciarse.
 - Antes de subir más commits a una rama con PR, comprobar que el PR siga abierto (`gh pr view <n> --json state`). El PR #16 se fusionó con su primer commit, y los tres siguientes tuvieron que ir en el PR #17.
+- Las contraseñas de `key.properties` no se pegan en PowerShell línea a línea (cada línea se ejecuta como un comando). Se escriben con un script que las pide con `Read-Host -AsSecureString` y se comprueban con `keytool -list` antes de compilar.
