@@ -1,10 +1,10 @@
 # Estado del proyecto — FACTURACION-ITLA
 
-Última actualización: 8 de diciembre de 2026 (icono del equipo y rediseño visual).
+Última actualización: 8 de diciembre de 2026 (PR #17 fusionado; FAC-003, DASH-001 y UI-002 completadas).
 
 ## Tarea actual
 
-**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado en el commit `61755c0` y fusionado en `develop` con el **PR #16**. El PR se fusionó solo con ese commit. Los tres commits siguientes de la misma rama están en el **PR #17**: `463c871` (ajustes del recorrido), `cd49607` (icono y rediseño) y `9cc57d5` (tablero).
+**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado en el commit `61755c0` y fusionado en `develop` con el **PR #16**. El PR se fusionó solo con ese commit. Los tres commits siguientes de la misma rama entraron con el **PR #17**, ya fusionado: `463c871` (ajustes del recorrido), `cd49607` (icono y rediseño) y `9cc57d5` (tablero).
 
 - Rama: `feature/fac-003-emission` (base `develop`, `29a7a9a`).
 - **FAC-003**: emisión con ubicación y `uid`, resultado y estado DGII. Detalle en `docs/INVOICE_ISSUE.md`. Prueba real autorizada: 32 `E320000002032` y 31 `E310000002013`, ambas aceptadas.
@@ -52,22 +52,23 @@
 - **COM-002** está en `develop` con el **PR #10**; faltan confirmar los `GET /videos` en el portal y la revisión cruzada.
 - **AUTH-003** está en `develop` con el **PR #8**; falta la revisión cruzada.
 
-## Estado del tablero (consulta del 8 de diciembre de 2026)
+## Estado del tablero (8 de diciembre de 2026, tras fusionar el PR #17)
 
 | Lista | Tarjetas |
 |---|---|
-| Completado (24) | REQ-001, DEV-001, DEV-002, DEV-003, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, COM-001, COM-002, COM-003, FAC-001, FAC-002, CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001 |
-| En progreso | FAC-003, DASH-001 (Esteban), UI-002 (Ambos) |
+| Completado (27) | REQ-001, DEV-001, DEV-002, DEV-003, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, UI-002, COM-001, COM-002, COM-003, FAC-001, FAC-002, FAC-003, CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001, DASH-001 |
 | Por hacer | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), ENT-002 (Charleny), REL-001 (Esteban) |
 
-Las tres tarjetas en progreso cumplen sus criterios de aceptación. FAC-003 y DASH-001 ya están en `develop` (PR #16); UI-002 está en el PR #17 (commit `cd49607`). Pueden pasar a Completado cuando se fusione el PR #17 y Charleny haga la revisión cruzada que pide cada tarjeta. A UI-002 le falta además que Esteban revise el rediseño en el teléfono.
+- Por encargo de Esteban, Claude pasó FAC-003, DASH-001 y UI-002 a Completado después de los PR #16 y #17.
+- Como Charleny no estaba disponible, la revisión de código del PR #17 la hizo Claude. No hay revisión cruzada de Charleny.
+- Falta revisar en un teléfono físico el login y el formulario de factura con el diseño nuevo. El emulador se quedó sin memoria.
 
 Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charleny); FAC-003 ← FAC-001 y FAC-002; DASH-001 ← API-001 y FAC-003. Las tarjetas no se han movido: lo decide Esteban.
 
 ## Siguientes actividades (en orden)
 
 1. **Revisar el rediseño** en el teléfono, en modo claro y oscuro (APK release universal de las 11:45, SHA-1 `cc10938c…`, con el icono y el rediseño). Esteban puede mandar más referencias.
-2. **Fusionar el PR #17** tras la revisión de Charleny.
+2. **Las entregas** (QA-001, REL-001 y ENT-001/002/003): todo el código ya está en `develop`.
 3. **Prueba en teléfono físico** con la APK release: GPS, cámara (perfil y adjuntos), mapa, PDF, WhatsApp y correo.
 4. **Entregables que no son código**:
    - Pantalla nativa de arranque a juego con el icono (opcional; hoy es la blanca de Flutter).
@@ -77,7 +78,7 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
    - Registro en el foro.
 5. **Evidencia** en «Llamadas al API» del portal.
 6. **Revisiones cruzadas** de Charleny: AUTH-003 (PR #8), COM-002 (PR #10), FAC-002 (PR #12), FAC-001 (PR #13) y esta entrega.
-7. Mover las tarjetas de Trello (lo decide Esteban) y avisar a Charleny de que sus tarjetas quedaron implementadas, para evitar trabajo duplicado.
+7. Avisar a Charleny de que sus tarjetas quedaron implementadas y de que el diseño cambió, para evitar trabajo duplicado.
 8. **Retirar el archivo basura `t --reporter expanded`** de la raíz (Esteban, `git rm`).
 9. **Cambiar la rama por defecto del repositorio a `develop`** en GitHub.
 
