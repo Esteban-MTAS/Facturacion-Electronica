@@ -26,10 +26,8 @@ abstract final class InvoiceLimits {
   static const consumerReceiverThreshold = 25000000;
 }
 
-/// Producto o servicio de la factura, escrito a mano.
-///
-/// La selección desde el catálogo de productos (`producto_id`) llegará con
-/// PRO-001.
+/// Producto o servicio de la factura: escrito a mano o elegido del catálogo
+/// de productos (PRO-001).
 class InvoiceLine {
   /// Identificador local, solo para editar la línea en el formulario.
   final int id;
@@ -48,6 +46,10 @@ class InvoiceLine {
   /// Descuento de la línea (monto total, no porcentaje), en centavos.
   final int discount;
 
+  /// `producto_id` si la línea sale del catálogo y conserva sus datos
+  /// (nombre, tipo, precio e ITBIS). Se pierde al cambiar alguno de ellos.
+  final String? productoId;
+
   const InvoiceLine({
     required this.id,
     required this.descripcion,
@@ -56,6 +58,7 @@ class InvoiceLine {
     this.kind = ItemKind.bien,
     this.itbisRate = 18,
     this.discount = 0,
+    this.productoId,
   });
 
   InvoiceLine copyWith({int? id}) {
@@ -67,8 +70,17 @@ class InvoiceLine {
       unitPrice: unitPrice,
       itbisRate: itbisRate,
       discount: discount,
+      productoId: productoId,
     );
   }
+
+  /// Los datos que vienen del producto (nombre, tipo, precio e ITBIS) son
+  /// iguales en las dos líneas.
+  bool sameProductData(InvoiceLine other) =>
+      other.descripcion.trim() == descripcion.trim() &&
+      other.kind == kind &&
+      other.unitPrice == unitPrice &&
+      other.itbisRate == itbisRate;
 
   /// Cantidad por precio, en diezmilésimas (centésimas por centavos).
   int get grossTenThousandths => quantity * unitPrice;
@@ -82,7 +94,8 @@ class InvoiceLine {
         other.quantity == quantity &&
         other.unitPrice == unitPrice &&
         other.itbisRate == itbisRate &&
-        other.discount == discount;
+        other.discount == discount &&
+        other.productoId == productoId;
   }
 
   @override
@@ -94,5 +107,6 @@ class InvoiceLine {
     unitPrice,
     itbisRate,
     discount,
+    productoId,
   );
 }

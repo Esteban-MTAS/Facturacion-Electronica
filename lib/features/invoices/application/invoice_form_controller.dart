@@ -123,6 +123,22 @@ class InvoiceFormController extends Notifier<InvoiceFormState> {
   void setDireccion(String value) =>
       _update(state.draft.copyWith(direccion: value));
 
+  /// Copia los datos de un cliente del catálogo (FAC-001 parte 2). Los
+  /// campos siguen siendo editables.
+  void applyClient({
+    required String rnc,
+    required String razonSocial,
+    required String direccion,
+  }) {
+    _update(
+      state.draft.copyWith(
+        rnc: rnc,
+        razonSocial: razonSocial,
+        direccion: direccion,
+      ),
+    );
+  }
+
   // Pago.
 
   void setTipoPago(int code) => _update(state.draft.copyWith(tipoPago: code));

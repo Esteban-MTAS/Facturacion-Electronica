@@ -1,3 +1,5 @@
+import '../../../location/data/geo_location_request.dart';
+import '../../../location/domain/entities/geo_location.dart';
 import '../../domain/decimal_amount.dart';
 import '../../domain/entities/invoice_draft.dart';
 import '../../domain/entities/invoice_line.dart';
@@ -35,9 +37,21 @@ abstract final class InvoiceRequest {
     };
   }
 
-  /// `Item` escrito a mano (`descripcion` + `precio_unitario`).
+  /// Cuerpo completo de `POST /facturas` (FAC-003): los campos de [issue],
+  /// la ubicación real del teléfono y el `uid` que evita duplicados.
+  static Map<String, dynamic> issueBody(
+    InvoiceDraft draft, {
+    required GeoLocation location,
+    required String uid,
+  }) {
+    return {...issue(draft), ...location.toRequestFields(), 'uid': uid};
+  }
+
+  /// `Item` con `descripcion` + `precio_unitario`. Si la línea sale del
+  /// catálogo se añade su `producto_id`, con los mismos datos del producto.
   static Map<String, dynamic> item(InvoiceLine line) {
     return {
+      if (line.productoId != null) 'producto_id': line.productoId,
       'descripcion': line.descripcion.trim(),
       'cantidad': DecimalAmount.toNumber(line.quantity),
       'precio_unitario': DecimalAmount.toNumber(line.unitPrice),
