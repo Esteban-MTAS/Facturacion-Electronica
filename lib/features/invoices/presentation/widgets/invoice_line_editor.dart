@@ -84,7 +84,7 @@ class _InvoiceLineEditorState extends State<InvoiceLineEditor> {
 
     if (quantity == null || price == null || discount == null) return null;
 
-    final line = InvoiceLine(
+    var line = InvoiceLine(
       id: widget.initial?.id ?? 0,
       descripcion: _descripcion.text.trim(),
       kind: _kind,
@@ -93,6 +93,22 @@ class _InvoiceLineEditorState extends State<InvoiceLineEditor> {
       itbisRate: _rate,
       discount: discount,
     );
+
+    // Una línea del catálogo conserva su `producto_id` mientras no cambien
+    // los datos del producto.
+    final initial = widget.initial;
+    if (initial?.productoId != null && initial!.sameProductData(line)) {
+      line = InvoiceLine(
+        id: line.id,
+        descripcion: line.descripcion,
+        kind: line.kind,
+        quantity: line.quantity,
+        unitPrice: line.unitPrice,
+        itbisRate: line.itbisRate,
+        discount: line.discount,
+        productoId: initial.productoId,
+      );
+    }
 
     return InvoiceValidator.lineError(line) == null ? line : null;
   }

@@ -22,6 +22,7 @@ import 'package:facturacion_electronica/features/auth/domain/entities/password_r
 import 'package:facturacion_electronica/features/auth/domain/repositories/auth_repository.dart';
 
 import 'auth_test_doubles.dart';
+import 'module_test_doubles.dart';
 
 class FakeAuthRepository implements AuthRepository {
   int loginCalls = 0;
@@ -159,6 +160,9 @@ class AppTestHarness {
   final sessionRemote = FakeSessionRemoteDataSource();
   final logoutRemote = FakeLogoutRemote();
 
+  /// Productos, historial, dashboard, noticias, foro y perfil en memoria.
+  final modules = ModuleTestDoubles();
+
   late final ProviderContainer container = ProviderContainer(
     overrides: [
       apiMatriculaProvider.overrideWithValue('20240000'),
@@ -166,6 +170,7 @@ class AppTestHarness {
       authRepositoryProvider.overrideWithValue(repository),
       authSessionRemoteDataSourceProvider.overrideWithValue(sessionRemote),
       authLogoutRemoteDataSourceProvider.overrideWithValue(logoutRemote),
+      ...modules.overrides,
       ...extraOverrides,
     ],
   );

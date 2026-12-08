@@ -2,9 +2,11 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/errors/api_error_handler.dart';
 import '../../../../core/errors/api_exception.dart';
+import '../../../location/domain/entities/geo_location.dart';
 import '../../domain/entities/invoice_catalogs.dart';
 import '../../domain/entities/invoice_draft.dart';
 import '../../domain/entities/invoice_totals.dart';
+import '../../domain/entities/issued_invoice.dart';
 import '../../domain/repositories/invoice_repository.dart';
 import '../datasources/invoice_remote_data_source.dart';
 
@@ -21,6 +23,22 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   @override
   Future<InvoiceCalculation> calculate(InvoiceDraft draft) {
     return _guard(() => _remoteDataSource.calculate(draft));
+  }
+
+  @override
+  Future<IssuedInvoice> issue(
+    InvoiceDraft draft, {
+    required GeoLocation location,
+    required String uid,
+  }) {
+    return _guard(
+      () => _remoteDataSource.issue(draft, location: location, uid: uid),
+    );
+  }
+
+  @override
+  Future<InvoiceStatusCheck> checkStatus(String id) {
+    return _guard(() => _remoteDataSource.checkStatus(id));
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {

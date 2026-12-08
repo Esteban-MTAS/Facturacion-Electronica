@@ -39,11 +39,11 @@ Instrucciones permanentes para trabajar en este repositorio.
 
 - Solo consulta. No mover tarjetas ni marcarlas como completadas sin autorización.
 - Contrastar el responsable de cada tarjeta, no solo su columna.
-- Las tareas de Charleny (UI-001, CLI-001, PRO-001, HIS-*, PER-001, ADJ-001 y COM-001/003) no se desarrollan sin autorización.
+- Las tareas de Charleny no se desarrollan sin autorización. El 8 de diciembre de 2026, Esteban autorizó terminar todo el proyecto: PRO-001, HIS-*, PER-001, ADJ-001 y COM-001/003 ya están implementadas (`docs/APP_MODULES.md`).
 
 ## Tecnología
 
-Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · youtube_player_iframe 6.0.4 · url_launcher 6.3.3 · geolocator 14.2.0 · Java 17 · minSdk 24.
+Flutter 3.47.9 · Dart 3.13.7 · Riverpod 3.5 · GoRouter 18.1.5 · Dio 5.11.1 · flutter_secure_storage 11.2.0 · youtube_player_iframe 6.0.4 · url_launcher 6.3.3 · geolocator 14.2.0 · image_picker 1.2.4 · flutter_map 8.4.0 · latlong2 0.10.1 · pdfx 2.11.1 · Java 17 · minSdk 24.
 
 No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 
@@ -86,8 +86,23 @@ No actualizar dependencias sin motivo. Verificar `pubspec.lock`.
 - Montos en centavos y cantidades en centésimas (`int`). Usar `InvoiceCalculator`; no calcular con `double`.
 - El teléfono calcula y `POST /facturas/calcular` confirma; si difieren, mandan los montos de la API.
 - FAC-003 emite con `InvoiceRequest.issue(draft)` más `toRequestFields()` de la ubicación, solo si `readyToIssue`.
-- Cliente y productos escritos a mano hasta CLI-001 y PRO-001 (Charleny); no tocar `clients` ni `products`.
+- Cliente y productos: a mano o desde los catálogos («Elegir de mis clientes», «Agregar de mi catálogo»). Una línea del catálogo envía `producto_id` mientras no cambien sus datos (`InvoiceLine.sameProductData`).
 - En las pruebas, usar los dobles de `test/support/invoice_test_doubles.dart`.
+
+### Emisión (FAC-003)
+
+- Ver `docs/INVOICE_ISSUE.md`. `invoiceIssueControllerProvider` emite con `InvoiceRequest.issueBody` (campos + ubicación + `uid`); `invoiceStatusControllerProvider(factura)` consulta `/estado` cada 3 s.
+- El `uid` se conserva mientras la factura no cambie: no generar uno nuevo por intento. Sin reintentos automáticos de la emisión.
+- Emitir de verdad consume un NCF: solo con autorización expresa de Esteban. Las pruebas automáticas usan los dobles.
+
+### Módulos de la app completa
+
+- Ver `docs/APP_MODULES.md`. Pestañas: Dashboard, Facturas, Clientes, Productos y Perfil.
+- Respuestas: `ApiResponse.requireOk` / `ApiResponse.parse` / `guardApi` y `JsonRead`; no repetir el manejo de errores en cada repositorio.
+- «Mis facturas» usa `InvoiceHistoryRepository` (`invoiceHistoryRepositoryProvider`), separado del `InvoiceRepository` de FAC-001/003.
+- Cámara, galería y enlaces externos pasan por `imagePickerServiceProvider` y `urlOpenerProvider`.
+- En las pruebas, `AppTestHarness` incluye los dobles de `test/support/module_test_doubles.dart` (`app.modules`).
+- Subir adjuntos o fotos y crear productos o preguntas en la API real deja datos en la cuenta de pruebas: solo con autorización de Esteban.
 
 ## API: reglas de consumo
 

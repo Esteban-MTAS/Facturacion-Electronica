@@ -20,7 +20,10 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
 | COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main`) corregido con el PR #10 → `develop` (`c5da124`), ambos del 7 de diciembre. `docs/VIDEO_MODULE.md` |
 | FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Commit `5f9a814`. PR #11 (enviado por error a `main`) corregido con el PR #12 → `develop` (`470f276`), ambos del 7 de diciembre. `docs/LOCATION_MODULE.md` |
-| FAC-001 (parte 1) | Esteban (con Claude) | Formulario 31/32 con cliente y productos escritos a mano, cálculo exacto, comprobación con `POST /facturas/calcular` y catálogos | Rama `feature/fac-001-invoice-form`, PR pendiente. `docs/INVOICE_FORM.md` |
+| FAC-001 (parte 1) | Esteban (con Claude) | Formulario 31/32 con cliente y productos escritos a mano, cálculo exacto, comprobación con `POST /facturas/calcular` y catálogos | Commit `3e6bd73`; fusión de `develop` con conflictos resueltos en `app_router` y `main_shell` (`141d2fa`). PR #13 → `develop` (`29a7a9a`). `docs/INVOICE_FORM.md` |
+| CLI-001 | Charleny; corrección de Esteban (con Claude) | Clientes: lista con búsqueda, alta, edición, eliminación y consulta de RNC en la DGII | PR #14 (`bfb9c36`, módulo parcial de Charleny) y PR #15 (`55b34f7`: contrato `rnc`, rutas, búsqueda, consulta de RNC y pruebas) → `develop` (`e325585`) |
+| FAC-003 | Esteban (con Claude) | Emisión con ubicación y `uid`, resultado y consulta del estado DGII | Rama `feature/fac-003-emission`, PR pendiente. `docs/INVOICE_ISSUE.md` |
+| PRO-001, FAC-001 (parte 2), HIS-001/002/003, ADJ-001, DASH-001, COM-001, COM-003, PER-001 | Esteban (con Claude), con autorización para las tarjetas de Charleny | Aplicación completa: productos, catálogos en la factura, «Mis facturas» con PDF, compartir, mapa y verificación, adjuntos, dashboard, noticias, foro y perfil con foto | Rama `feature/fac-003-emission`, PR pendiente. `docs/APP_MODULES.md` |
 
 ## Decisiones técnicas
 
@@ -129,6 +132,37 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **Para FAC-003:** `InvoiceRequest.issue(draft)` y `readyToIssue`.
 - **Evidencia:** 334 pruebas en el PC (58 nuevas), prueba real de `calcular` sin diferencias (total 180.28) y pruebas en el emulador (formulario y ubicación) con 7 capturas en `build/evidencias/fac-001/`. Los fallos del emulador se debieron a la sobrecarga de la PC, no al código (`docs/INVOICE_FORM.md` §9).
 
+### CLI-001 (7 de diciembre de 2026)
+
+- Charleny subió el módulo en `lib/features/clientes` (en español) con la rama general `feature/charleny-integracion` (PR #14). La carpeta `lib/features/clients` quedó vacía: falta decidir el renombre.
+- La auditoría encontró que el módulo enviaba `rnc_cedula` (el contrato usa `rnc`), exigía el RNC (es opcional), no buscaba ni paginaba (solo llegaban 20) y no tenía rutas ni pruebas. Corregido en el PR #15.
+- Consulta de RNC (`GET /rnc/{rnc}`, matrícula) desde el formulario: completa el nombre vacío; si ya hay otro, ofrece usar el de la DGII.
+
+### FAC-003 (7 de diciembre de 2026)
+
+- `uid` de idempotencia ligado al contenido de la factura: igual al reintentar la misma factura, nuevo si cambia.
+- Sin reintentos automáticos de la emisión; confirmación antes de emitir.
+- Estado DGII cada 3 s, máximo 40 consultas; se detiene ante un error o al salir de la pantalla.
+- Pruebas automáticas solo con dobles: una prueba real de emisión consumiría un NCF.
+- Prueba real autorizada (una de cada tipo, en el emulador): 32 `E320000002032` aceptada en la misma respuesta de emisión; 31 `E310000002013` enviada y aceptada en la primera consulta de `/estado`.
+
+### Aplicación completa (8 de diciembre de 2026)
+
+- Esteban autorizó terminar todo el proyecto, incluidas las tarjetas de Charleny.
+- Infraestructura común:
+  - `ApiResponse`, `guardApi` y `JsonRead` para los repositorios nuevos.
+  - `ImagePickerService` y `UrlOpener` detrás de providers, para probar sin cámara ni navegador.
+- `InvoiceHistoryRepository` va aparte de `InvoiceRepository`, para no romper los dobles de FAC-001 y FAC-003.
+- PDF:
+  - Se valida que empiece por `%PDF`; un error HTML no se muestra como documento.
+  - Se ve en la app con `pdfx`.
+- Mapa con `flutter_map` y OpenStreetMap: no hace falta clave de API.
+- Gráfico del dashboard hecho con widgets, sin librería de gráficos.
+- Compartir usa `horas: 72`.
+- Una línea del catálogo pierde el `producto_id` si se editan sus datos.
+- Dependencias nuevas fijadas: `image_picker 1.2.4`, `flutter_map 8.4.0`, `latlong2 0.10.1` y `pdfx 2.11.1`.
+- `AppTestHarness` trae por defecto los dobles de los módulos nuevos: las pantallas del shell ya no llegan a Dio en las pruebas.
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
@@ -148,3 +182,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Antes de usar el emulador, revisar la memoria de la PC: con casi toda comprometida, Gradle tardó 77 min, el sistema Android del emulador se cayó y aparecieron ANR que tapan las capturas. Arrancar el emulador con `-memory 2048` y repetir solo cuando se haya estabilizado. Revisar siempre las capturas: en un emulador lento pueden salir tarde o con un diálogo encima.
 - `fake_async` no es una dependencia directa: para probar temporizadores de un controlador se usa `testWidgets` y `tester.pump(duración)`, que avanza un reloj simulado. Hay que liberar el `ProviderContainer` dentro de la prueba para que no queden temporizadores pendientes.
 - Antes de implementar un cálculo de la API, comprobar con pocas llamadas reales cómo redondea y qué significa cada campo: el contrato no dice si `descuento` es monto o porcentaje.
+- Una rama creada antes de otra integración choca al fusionar: antes de abrir o fusionar un PR, comprobar los conflictos con `git merge-tree` (solo lectura) y fusionar `develop` en la rama si hace falta.
+- Antes de crear un PR, revisar si ya existe uno para la rama (`gh pr view`): FAC-001 ya tenía el #13.
+- Al manejar el emulador con `adb shell input`, no deslizar con el teclado abierto: el deslizamiento se convierte en escritura por gestos sobre el campo enfocado. Ocultar antes el teclado (`KEYCODE_BACK`) y revisar los campos en una captura antes de emitir.
+- Las pantallas cortas (Perfil, formularios) usan `SingleChildScrollView`: con `ListView`, los elementos fuera de la ventana de prueba (800×600) no se construyen y `find.text` no los encuentra.
+- En las pruebas de widget, después de `ensureVisible` hace falta un `pump()` antes de `tap`: si no, el toque usa la posición anterior al desplazamiento.
