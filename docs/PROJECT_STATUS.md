@@ -88,7 +88,7 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 
 ## Siguientes actividades (en orden)
 
-1. **Fusionar el PR #20** y **recompilar la APK** con Mi empresa y tasas (`version` ya está en 1.0.1+2 en `pubspec.yaml`). Reemplazar el archivo en Drive con «Administrar versiones» para conservar el enlace y anotar el SHA-1 en `docs/RELEASE.md`.
+1. **Subir la APK 1.0.1 a Drive** reemplazando la 1.0.0 con «Administrar versiones» (mismo enlace). PR #20 fusionado (`958f03d`); APK compilada el 8 de diciembre a las 14:20: 60 605 462 bytes, SHA-1 `385eacbba0f054a8a8c1e8a842ecf8dcc1190097`, firma propia v2, matrícula presente, sin JWT, `Bearer` ni valores de prueba. Después, comprobar el enlace sin sesión.
 2. **Recorrido de evidencia en un teléfono distinto** con la APK de Drive (`docs/QA_REPORT.md` §5): cierra REL-001 y deja todas las llamadas en la bitácora. Escribe datos y emite una factura: lo autoriza Esteban.
 3. **Revisar la bitácora** en «Llamadas al API» del portal.
 4. **Repositorio para la entrega:** hacerlo accesible al profesor y fusionar `develop` en `main` (QA-R1 y QA-R2).
