@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/app_theme.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/invoice_status_controller.dart';
 import '../../domain/decimal_amount.dart';
 import '../../domain/entities/issued_invoice.dart';
 import '../invoice_routes.dart';
+import '../widgets/dgii_status_badge.dart';
 
 /// Resultado de la emisión y estado DGII (FAC-003).
 ///
@@ -66,7 +67,7 @@ class _IssuedBody extends ConsumerWidget {
                 onCheck: () => ref.read(provider.notifier).checkNow(),
               ),
               const SizedBox(height: 12),
-              Card(
+              SoftCard(
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -146,24 +147,14 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final estado = state.invoice.estado;
 
-    final (icon, color) = switch (estado) {
-      DgiiStatus.aceptado => (Icons.check_circle_rounded, AppColors.green),
-      DgiiStatus.aceptadoConObservaciones => (
-        Icons.check_circle_outline_rounded,
-        AppColors.green,
-      ),
-      DgiiStatus.rechazado => (Icons.cancel_rounded, scheme.error),
-      DgiiStatus.enviado => (Icons.schedule_rounded, scheme.primary),
-      DgiiStatus.desconocido => (Icons.help_outline_rounded, scheme.outline),
-    };
+    final (icon, color) = dgiiStatusStyle(estado, context);
 
     final mensaje = state.invoice.mensajeDgii;
     final failure = state.failure;
 
-    return Card(
+    return SoftCard(
       key: const Key('issued-status'),
       margin: EdgeInsets.zero,
       child: Padding(

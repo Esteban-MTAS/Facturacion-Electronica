@@ -1,6 +1,6 @@
 # Estado del proyecto — FACTURACION-ITLA
 
-Última actualización: 8 de diciembre de 2026 (aplicación completa).
+Última actualización: 8 de diciembre de 2026 (icono del equipo y rediseño visual).
 
 ## Tarea actual
 
@@ -19,7 +19,7 @@
 - Pruebas nuevas: dobles de todos los módulos en el arnés, más datos, controladores y app completa (`docs/APP_MODULES.md` §10).
 - Verificación del 8 de diciembre:
   - `dart format`, `flutter analyze` (sin issues), `flutter test` (449 pasan tras las correcciones del recorrido, 5 omitidas por ser pruebas reales) y `git diff --check`, todo limpio.
-  - La APK release arm64 de 20,1 MB se compiló **sin `--dart-define-from-file=.env`**: no lleva la matrícula y falla con `API_NOT_CONFIGURED`. Hay que recompilarla con `flutter build apk --release --target-platform android-arm64 --dart-define-from-file=.env`. Va firmada con la clave de depuración.
+  - La APK release arm64 se recompiló el 8 de diciembre a las 10:37 con `--dart-define-from-file=.env` (21 MB, SHA-1 `e90b6a5f…`); se comprobó que lleva la matrícula. Una APK anterior a esa hora no la lleva y falla con `API_NOT_CONFIGURED`. Va firmada con la clave de depuración.
 - Recorrido en el emulador (Pixel 7 Pro, APK de depuración con `.env`), API real y **solo lectura**:
   - Funcionan: dashboard, lista y detalle de facturas, visor del PDF con QR, mapa (2 marcadores), verificación de `E310000002013`, productos, perfil, noticias con detalle y foro con detalle.
   - No se probó lo que escribe en la API: crear productos, compartir, adjuntar, subir foto, preguntar y responder.
@@ -28,6 +28,15 @@
     - La atribución de OpenStreetMap quedaba bajo la barra de gestos.
     - El detalle repetía «Aceptado» debajo de «Aceptada por la DGII»; el motivo de un rechazo sí se muestra. Prueba nueva en `test/app/modules_app_test.dart`.
   - El PDF muestra un logo de relleno porque la empresa no tiene logo configurado en `/empresa`.
+
+### Icono y rediseño visual (tercer commit de la rama)
+
+- **Icono** con las caras de Esteban y Charleny, variante «Claro» elegida por Esteban. Es un icono adaptable de Android; la imagen maestra está en `docs/branding/`.
+- **Rediseño** con el estilo minimalista de la plantilla de Figma que pasó Esteban (solo el estilo): tarjetas y botones en relieve, degradado cian-índigo en la acción principal, iconos de color por sección y barra inferior propia.
+- **Modo claro y oscuro** según el teléfono (`ThemeMode.system`).
+- Detalle en `docs/VISUAL_STYLE.md`.
+- Se eliminó `FieldsOnBackground`: el tema nuevo resuelve los campos sobre el fondo.
+- El detalle de factura pasó a `SingleChildScrollView`, porque con las tarjetas nuevas sus botones quedaban fuera de la ventana de prueba.
 
 ### Integrado hoy en `develop`
 
@@ -57,11 +66,11 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 
 ## Siguientes actividades (en orden)
 
-1. **Ajustes visuales** (Esteban) sobre las pantallas nuevas, y commit de las correcciones del recorrido en la rama del PR #16.
-2. **Recompilar la APK release** con `--dart-define-from-file=.env` y fusionar el PR #16 tras la revisión.
+1. **Revisar el rediseño** en el teléfono, en modo claro y oscuro, y hacer el commit del icono y el rediseño en la rama del PR #16. Esteban puede mandar más referencias.
+2. **Fusionar el PR #16** tras la revisión. Recompilar la APK release con `--dart-define-from-file=.env` para que lleve el icono y el rediseño.
 3. **Prueba en teléfono físico** con la APK release: GPS, cámara (perfil y adjuntos), mapa, PDF, WhatsApp y correo.
 4. **Entregables que no son código**:
-   - Icono con las caras del equipo (hacen falta las fotos).
+   - Pantalla nativa de arranque a juego con el icono (opcional; hoy es la blanca de Flutter).
    - Video de demostración.
    - Documento PDF con los QR.
    - Enlace de descarga de la APK.

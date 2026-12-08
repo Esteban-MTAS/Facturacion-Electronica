@@ -42,7 +42,10 @@ class _FacturacionAppState extends ConsumerState<FacturacionApp> {
       child: MaterialApp.router(
         title: 'Facturación Electrónica',
         debugShowCheckedModeBanner: false,
+        // Sigue el modo del teléfono: claro u oscuro.
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
         scaffoldMessengerKey: _messengerKey,
         routerConfig: router,
       ),

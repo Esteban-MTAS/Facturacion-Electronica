@@ -164,6 +164,13 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - `AppTestHarness` trae por defecto los dobles de los módulos nuevos: las pantallas del shell ya no llegan a Dio en las pruebas.
 - Publicado en el commit `61755c0` y el PR #16. El recorrido en el emulador contra la API real (solo lectura) encontró tres fallos visuales, corregidos en la misma rama: campos invisibles sobre el fondo, la atribución del mapa bajo la barra de gestos y el «Aceptado» repetido en el detalle.
 
+### Icono y rediseño visual (8 de diciembre de 2026)
+
+- Esteban pidió un icono con las caras del equipo. Se rehicieron los recortes porque los primeros tenían colores y bordes poco profesionales. Eligió la variante «Claro»: las dos caras a color sobre un degradado radial claro, como icono adaptable de Android.
+- Rediseño con el estilo minimalista de una plantilla de Figma (solo el estilo): tarjetas y botones en relieve, degradado en la acción principal, iconos de color por sección y barra inferior propia.
+- La app sigue el modo claro u oscuro del teléfono (`ThemeMode.system`). Los colores salen de `AppPalette` y `AppSection`. Detalle en `docs/VISUAL_STYLE.md`.
+- `FieldsOnBackground` se eliminó: los campos del tema nuevo se ven igual sobre el fondo que dentro de una tarjeta.
+
 ## Lecciones
 
 - Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
@@ -188,6 +195,9 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Al manejar el emulador con `adb shell input`, no deslizar con el teclado abierto: el deslizamiento se convierte en escritura por gestos sobre el campo enfocado. Ocultar antes el teclado (`KEYCODE_BACK`) y revisar los campos en una captura antes de emitir.
 - Las pantallas cortas (Perfil, formularios) usan `SingleChildScrollView`: con `ListView`, los elementos fuera de la ventana de prueba (800×600) no se construyen y `find.text` no los encuentra.
 - En las pruebas de widget, después de `ensureVisible` hace falta un `pump()` antes de `tap`: si no, el toque usa la posición anterior al desplazamiento.
-- El tema rellena los campos con el color de fondo de la app: solo se ven dentro de una tarjeta blanca. Un formulario que va directamente sobre el fondo se envuelve en `FieldsOnBackground`.
+- Un campo rellenado con el color de fondo desaparece si el formulario va directamente sobre el fondo. Desde el rediseño, los campos usan su propio color hundido (`AppPalette.field`).
 - La matrícula entra con `String.fromEnvironment`: toda APK (depuración o release) se compila con `--dart-define-from-file=.env`, o la app falla con `API_NOT_CONFIGURED`.
 - Detener una tarea en segundo plano no detiene Gradle: antes de volver a compilar, comprobar que no quede un proceso de compilación; dos compilaciones a la vez fallan con `!zip.isFile()`.
+- El lanzador de Android guarda los iconos en caché: tras instalar un icono nuevo hay que ejecutar `adb shell am force-stop com.google.android.apps.nexuslauncher`. El cajón de apps del emulador se abre con `adb shell input keyevent 284`.
+- Para dar a todos los botones un degradado o un relieve desde el tema se usa `ButtonStyle.backgroundBuilder`. Un botón concreto vuelve al fondo normal con `backgroundBuilder: (context, states, child) => child!`.
+- Para revisar el modo oscuro en el emulador se usa `adb shell cmd uimode night yes` (`no` para volver al claro). La app cambia sin reiniciarse.

@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_theme.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/clientes_controller.dart';
 import '../../domain/entities/cliente.dart';
 import '../cliente_routes.dart';
@@ -68,48 +70,35 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
   @override
   Widget build(BuildContext context) {
     final clientesAsync = ref.watch(clientesControllerProvider);
-    final texto = Theme.of(context).textTheme;
     final cantidad = clientesAsync.value?.length;
     final buscando = _busquedaCtrl.text.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: GradientFab(
+        label: 'Nuevo cliente',
+        icon: Icons.person_add_alt_1_rounded,
         onPressed: () => context.push(ClienteRoutes.nuevo),
-        icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Nuevo cliente'),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text('Clientes', style: texto.headlineSmall),
-                const SizedBox(width: 10),
-                if (cantidad != null)
-                  Flexible(
-                    child: Text(
-                      buscando
-                          ? '$cantidad resultados'
-                          : (cantidad == 1
-                                ? '1 cliente'
-                                : '$cantidad clientes'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: texto.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          ScreenHeader(
+            title: 'Clientes',
+            subtitle: cantidad == null
+                ? null
+                : buscando
+                ? '$cantidad resultados'
+                : (cantidad == 1 ? '1 cliente' : '$cantidad clientes'),
+            actions: [
+              IconTile(
+                icon: Icons.groups_rounded,
+                color: AppSection.clients.color,
+              ),
+            ],
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: TextField(
               controller: _busquedaCtrl,
               onChanged: _alEscribir,
@@ -128,12 +117,6 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
                         icon: const Icon(Icons.close_rounded),
                         onPressed: _limpiar,
                       ),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(28),
-                  borderSide: BorderSide.none,
-                ),
               ),
             ),
           ),
@@ -171,9 +154,9 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
                         .refrescar(),
                   ),
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
                     itemCount: clientes.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) => _ClienteTile(
                       cliente: clientes[index],
                       onEliminar: () => _confirmarEliminar(clientes[index]),
@@ -243,28 +226,17 @@ class _ClienteTile extends StatelessWidget {
       if (cliente.telefono != null) cliente.telefono!,
     ].join('  ·  ');
 
-    return Material(
-      color: tema.colorScheme.surface,
-      borderRadius: BorderRadius.circular(18),
+    return SoftCard(
+      margin: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: () =>
             context.push(ClienteRoutes.editar(cliente.id), extra: cliente),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: tema.colorScheme.primary.withValues(
-                  alpha: 0.1,
-                ),
-                foregroundColor: tema.colorScheme.primary,
-                child: Text(
-                  _iniciales,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
+              IconTile.text(text: _iniciales, color: AppSection.clients.color),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -284,7 +256,7 @@ class _ClienteTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tema.textTheme.bodySmall?.copyWith(
-                        color: tema.colorScheme.outline,
+                        color: AppPalette.of(context).muted,
                       ),
                     ),
                   ],
@@ -292,7 +264,10 @@ class _ClienteTile extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Eliminar a ${cliente.nombre}',
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppPalette.of(context).danger,
+                ),
                 onPressed: onEliminar,
               ),
             ],

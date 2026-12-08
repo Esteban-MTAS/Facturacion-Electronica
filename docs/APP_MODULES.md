@@ -31,7 +31,7 @@ El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar 
   - `ImagePickerService`: cámara o galería, con la imagen reducida a 1600 px y calidad 82.
   - `UrlOpener`: abre la URL en una app externa.
   - Ambos tienen un provider para sustituirlos en las pruebas.
-- `shared/widgets/fields_on_background.dart` (`FieldsOnBackground`): rellena con el color de superficie los campos de un formulario que va directamente sobre el fondo.
+- `shared/widgets/soft_ui.dart`: piezas del estilo en relieve (`SoftCard`, `IconTile`, `SoftIconButton`, `GradientFab`, `ScreenHeader`). Ver `docs/VISUAL_STYLE.md`.
 - `shared/widgets/app_feedback.dart` (`showAppMessage`, `confirmAction`), `search_box.dart` (búsqueda con espera de 500 ms) y `shared/formatting/app_date.dart` (fechas en español sin `intl`).
 
 ## 3. Productos (PRO-001)

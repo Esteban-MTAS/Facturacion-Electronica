@@ -106,7 +106,7 @@ class _InvoiceMapState extends State<_InvoiceMap> {
                         size: 44,
                         color: f.id == selected?.id
                             ? scheme.secondary
-                            : dgiiStatusStyle(f.estado, scheme).$2,
+                            : dgiiStatusStyle(f.estado, context).$2,
                       ),
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/app_theme.dart';
 import '../../application/invoice_form_controller.dart';
 import '../../domain/decimal_amount.dart';
 import '../../domain/entities/invoice_totals.dart';
@@ -134,7 +135,7 @@ class ApiCheckView extends StatelessWidget {
           children.add(
             message(
               Icons.check_circle_outline,
-              Colors.green.shade700,
+              AppPalette.of(context).success,
               'La API confirma los totales.',
               key: const Key('api-check-match'),
             ),
@@ -143,7 +144,7 @@ class ApiCheckView extends StatelessWidget {
           children.add(
             message(
               Icons.warning_amber_rounded,
-              Colors.orange.shade800,
+              AppPalette.of(context).warning,
               'La API calculó montos distintos. Al emitir se usan los de la '
               'API.',
               key: const Key('api-check-mismatch'),
@@ -183,7 +184,7 @@ class ApiCheckView extends StatelessWidget {
         for (final aviso in calculation.avisos) {
           children.addAll([
             const SizedBox(height: 8),
-            message(Icons.info_outline, Colors.orange.shade800, aviso),
+            message(Icons.info_outline, AppPalette.of(context).warning, aviso),
           ]);
         }
     }

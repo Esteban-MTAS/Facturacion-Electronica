@@ -173,7 +173,7 @@ class _ClaveTemporalState extends ConsumerState<_ClaveTemporal> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.key_rounded, size: 44, color: AppColors.green),
+        Icon(Icons.key_rounded, size: 44, color: AppSection.verify.color),
         const SizedBox(height: 12),
         Text(
           widget.recovery.mensaje ?? 'Clave temporal generada.',
@@ -192,9 +192,9 @@ class _ClaveTemporalState extends ConsumerState<_ClaveTemporal> {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: AppPalette.of(context).field,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.green, width: 1.5),
+            border: Border.all(color: AppSection.verify.color, width: 1.5),
           ),
           child: Row(
             children: [

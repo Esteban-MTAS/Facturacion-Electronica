@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_theme.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../shared/formatting/app_date.dart';
+import '../../../shared/widgets/soft_ui.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../forum/presentation/forum_routes.dart';
 import '../../invoices/domain/decimal_amount.dart';
@@ -27,20 +28,42 @@ class DashboardScreen extends ConsumerWidget {
       authControllerProvider.select((s) => s.user?.nombre),
     );
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
 
     return RefreshIndicator(
       onRefresh: () => ref.refresh(dashboardStatsProvider.future),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              nombre == null || nombre.isEmpty ? 'Hola' : 'Hola, $nombre',
-              style: theme.textTheme.headlineSmall,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nombre == null || nombre.isEmpty
+                          ? 'Hola'
+                          : 'Hola, $nombre',
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Así va tu facturación',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: p.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconTile(
+                icon: Icons.space_dashboard_rounded,
+                color: AppSection.dashboard.color,
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           stats.when(
             loading: () => const _SummarySkeleton(),
             error: (error, _) => _StatsError(
@@ -64,7 +87,8 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               _RankCard(
                 title: 'Mejores clientes',
-                icon: Icons.emoji_events_outlined,
+                icon: Icons.emoji_events_rounded,
+                color: AppSection.clients.color,
                 ranks: s.topClientes,
                 countLabel: (n) => n == 1 ? '1 factura' : '$n facturas',
               ),
@@ -74,6 +98,7 @@ class DashboardScreen extends ConsumerWidget {
               _RankCard(
                 title: 'Lo más vendido',
                 icon: Icons.trending_up_rounded,
+                color: AppSection.products.color,
                 ranks: s.topProductos,
                 countLabel: (n) => n == 1 ? 'en 1 factura' : 'en $n facturas',
               ),
@@ -93,8 +118,9 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     const onNavy = Colors.white;
-    final muted = Colors.white.withValues(alpha: 0.7);
+    final muted = Colors.white.withValues(alpha: 0.78);
 
     Widget metric(String label, String value) => Expanded(
       child: Column(
@@ -116,12 +142,15 @@ class _SummaryCard extends StatelessWidget {
       ),
     );
 
+    // Tarjeta principal con el degradado de la marca.
     return Container(
       key: const Key('dashboard-summary'),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(24),
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+        boxShadow: p.glow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,8 +196,8 @@ class _SummarySkeleton extends StatelessWidget {
       height: 168,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(24),
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(26),
       ),
       child: const CircularProgressIndicator(color: Colors.white),
     );
@@ -183,7 +212,7 @@ class _StatsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -209,10 +238,15 @@ class _QuickAccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (Icons.add_card_rounded, 'Facturar', InvoiceRoutes.newInvoice),
-      (Icons.map_outlined, 'Mapa', InvoiceRoutes.map),
-      (Icons.newspaper_rounded, 'Noticias', NewsRoutes.list),
-      (Icons.forum_outlined, 'Foro', ForumRoutes.list),
+      (
+        Icons.add_card_rounded,
+        'Facturar',
+        InvoiceRoutes.newInvoice,
+        AppSection.invoices,
+      ),
+      (Icons.map_rounded, 'Mapa', InvoiceRoutes.map, AppSection.map),
+      (Icons.newspaper_rounded, 'Noticias', NewsRoutes.list, AppSection.news),
+      (Icons.forum_rounded, 'Foro', ForumRoutes.list, AppSection.forum),
     ];
 
     return Column(
@@ -220,21 +254,30 @@ class _QuickAccess extends StatelessWidget {
       children: [
         Row(
           children: [
-            for (final (icon, label, route) in items)
+            for (final (icon, label, route, section) in items)
               Expanded(
                 child: _QuickButton(
                   icon: icon,
                   label: label,
+                  color: section.color,
                   onTap: () => context.push(route),
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 8),
-        Card(
+        const SizedBox(height: 12),
+        SoftCard(
           margin: EdgeInsets.zero,
           child: ListTile(
-            leading: const Icon(Icons.play_circle_outline_rounded),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
+            ),
+            leading: IconTile(
+              icon: Icons.play_arrow_rounded,
+              color: AppSection.videos.color,
+              size: 42,
+            ),
             title: const Text('Ver videos de facturación'),
             subtitle: const Text('Aprende sobre la factura electrónica'),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -252,34 +295,27 @@ class _QuickAccess extends StatelessWidget {
 class _QuickButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color color;
   final VoidCallback onTap;
 
   const _QuickButton({
     required this.icon,
     required this.label,
+    required this.color,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: scheme.primary),
-            ),
-            const SizedBox(height: 6),
+            IconTile(icon: icon, color: color, size: 54, iconSize: 26),
+            const SizedBox(height: 8),
             Text(label, style: Theme.of(context).textTheme.labelMedium),
           ],
         ),
@@ -305,7 +341,7 @@ class _SalesChartCardState extends State<_SalesChartCard> {
     final theme = Theme.of(context);
     final points = _byMonth ? widget.stats.porMes : widget.stats.porDia;
 
-    return Card(
+    return SoftCard(
       key: const Key('dashboard-chart'),
       margin: EdgeInsets.zero,
       child: Padding(
@@ -358,6 +394,14 @@ class _SalesChartCardState extends State<_SalesChartCard> {
 class _ByTypeCard extends StatelessWidget {
   final DashboardStats stats;
 
+  static final _typeColors = [
+    AppSection.invoices.color,
+    AppSection.products.color,
+    AppSection.clients.color,
+    AppSection.forum.color,
+    AppSection.profile.color,
+  ];
+
   const _ByTypeCard({required this.stats});
 
   @override
@@ -365,7 +409,7 @@ class _ByTypeCard extends StatelessWidget {
     final theme = Theme.of(context);
     final total = stats.porTipo.fold<int>(0, (s, p) => s + p.total);
 
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -374,7 +418,7 @@ class _ByTypeCard extends StatelessWidget {
           children: [
             Text('Por tipo de comprobante', style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),
-            for (final p in stats.porTipo) ...[
+            for (final (i, p) in stats.porTipo.indexed) ...[
               Row(
                 children: [
                   Expanded(child: Text(p.label)),
@@ -390,10 +434,8 @@ class _ByTypeCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   minHeight: 8,
                   value: total == 0 ? 0 : p.total / total,
-                  backgroundColor: theme.colorScheme.primary.withValues(
-                    alpha: 0.08,
-                  ),
-                  color: AppColors.green,
+                  backgroundColor: AppPalette.of(context).field,
+                  color: _typeColors[i % _typeColors.length],
                 ),
               ),
               const SizedBox(height: 12),
@@ -408,12 +450,14 @@ class _ByTypeCard extends StatelessWidget {
 class _RankCard extends StatelessWidget {
   final String title;
   final IconData icon;
+  final Color color;
   final List<StatsRank> ranks;
   final String Function(int) countLabel;
 
   const _RankCard({
     required this.title,
     required this.icon,
+    required this.color,
     required this.ranks,
     required this.countLabel,
   });
@@ -421,7 +465,7 @@ class _RankCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -432,8 +476,8 @@ class _RankCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Icon(icon, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
+                  IconTile(icon: icon, color: color, size: 34, iconSize: 18),
+                  const SizedBox(width: 10),
                   Text(title, style: theme.textTheme.titleMedium),
                 ],
               ),
@@ -443,7 +487,15 @@ class _RankCard extends StatelessWidget {
                 dense: true,
                 leading: CircleAvatar(
                   radius: 14,
-                  child: Text('${i + 1}', style: const TextStyle(fontSize: 12)),
+                  backgroundColor: color.withValues(alpha: 0.16),
+                  foregroundColor: color,
+                  child: Text(
+                    '${i + 1}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 title: Text(
                   r.nombre,

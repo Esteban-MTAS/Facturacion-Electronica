@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../../location/presentation/widgets/location_status_card.dart';
 import '../../../dashboard/application/dashboard_providers.dart';
 import '../../application/invoice_form_controller.dart';
@@ -412,7 +413,7 @@ class _IssueBar extends StatelessWidget {
         ],
         if (error != null) ...[
           const SizedBox(height: 8),
-          Card(
+          SoftCard(
             key: const Key('invoice-issue-error'),
             margin: EdgeInsets.zero,
             color: theme.colorScheme.errorContainer,
@@ -529,7 +530,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
+    return SoftCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -655,7 +656,7 @@ class _Readiness extends StatelessWidget {
         'La API indica que la factura todavía no es válida para emitir.',
     ];
 
-    return Card(
+    return SoftCard(
       key: const Key('invoice-readiness'),
       margin: EdgeInsets.zero,
       child: Padding(

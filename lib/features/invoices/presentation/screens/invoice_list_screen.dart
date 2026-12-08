@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_theme.dart';
 import '../../../../shared/formatting/app_date.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/invoice_history_controller.dart';
 import '../../domain/decimal_amount.dart';
 import '../../domain/entities/invoice_record.dart';
@@ -21,7 +23,6 @@ class InvoiceListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(invoiceListControllerProvider);
     final controller = ref.read(invoiceListControllerProvider.notifier);
-    final theme = Theme.of(context);
 
     Widget body;
     if (state.loading && state.facturas.isEmpty) {
@@ -58,9 +59,9 @@ class InvoiceListScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: controller.refresh,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
             itemCount: items.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
             itemBuilder: (context, i) {
               if (i == items.length) {
                 return _ListFooter(state: state, onRetry: controller.loadMore);
@@ -77,51 +78,35 @@ class InvoiceListScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-facturas',
+      floatingActionButton: GradientFab(
+        label: 'Nueva factura',
+        icon: Icons.add_rounded,
         onPressed: () => context.push(InvoiceRoutes.newInvoice),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Nueva factura'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Mis facturas',
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      if (state.total > 0)
-                        Text(
-                          state.total == 1
-                              ? '1 factura emitida'
-                              : '${state.total} facturas emitidas',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.outline,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Verificar una factura',
-                  icon: const Icon(Icons.verified_outlined),
-                  onPressed: () => context.push(InvoiceRoutes.verify),
-                ),
-                IconButton(
-                  tooltip: 'Ver en el mapa',
-                  icon: const Icon(Icons.map_outlined),
-                  onPressed: () => context.push(InvoiceRoutes.map),
-                ),
-              ],
-            ),
+          ScreenHeader(
+            title: 'Mis facturas',
+            subtitle: state.total == 0
+                ? null
+                : state.total == 1
+                ? '1 factura emitida'
+                : '${state.total} facturas emitidas',
+            actions: [
+              SoftIconButton(
+                tooltip: 'Verificar una factura',
+                icon: Icons.verified_rounded,
+                color: AppSection.verify.color,
+                onPressed: () => context.push(InvoiceRoutes.verify),
+              ),
+              SoftIconButton(
+                tooltip: 'Ver en el mapa',
+                icon: Icons.map_rounded,
+                color: AppSection.map.color,
+                onPressed: () => context.push(InvoiceRoutes.map),
+              ),
+            ],
           ),
           Expanded(child: body),
         ],
@@ -162,6 +147,16 @@ class _ListFooter extends StatelessWidget {
   }
 }
 
+/// Color del cuadro según el tipo de comprobante (31 crédito fiscal,
+/// 32 consumo, 34 nota de crédito…).
+Color _typeColor(String tipo) => switch (tipo) {
+  '31' => AppSection.invoices.color,
+  '32' => AppSection.products.color,
+  '33' => AppSection.clients.color,
+  '34' => AppSection.videos.color,
+  _ => AppSection.forum.color,
+};
+
 /// Fila de una factura emitida.
 class InvoiceRecordTile extends StatelessWidget {
   final InvoiceRecord record;
@@ -176,39 +171,29 @@ class InvoiceRecordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final p = AppPalette.of(context);
     final fecha = AppDate.fromApi(
       record.fechaEmision ?? record.creado?.toIso8601String(),
     );
 
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(18),
+    return SoftCard(
+      margin: EdgeInsets.zero,
       child: InkWell(
         key: ValueKey('invoice-record-${record.id}'),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  record.tipoEcf,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+              IconTile(
+                icon: Icons.receipt_long_rounded,
+                color: _typeColor(record.tipoEcf),
+                size: 50,
+                iconSize: 20,
+                label: Text(record.tipoEcf),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +212,7 @@ class InvoiceRecordTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.outline,
+                        color: p.muted,
                       ),
                     ),
                     const SizedBox(height: 6),

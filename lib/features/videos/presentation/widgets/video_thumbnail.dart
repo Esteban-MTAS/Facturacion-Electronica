@@ -41,7 +41,7 @@ class VideoThumbnail extends StatelessWidget {
                   gaplessPlayback: true,
                   loadingBuilder: (context, child, progress) => progress == null
                       ? child
-                      : const ColoredBox(color: AppColors.background),
+                      : ColoredBox(color: AppPalette.of(context).field),
                   errorBuilder: (context, error, stackTrace) =>
                       const _ThumbnailPlaceholder(),
                 ),
@@ -63,7 +63,7 @@ class _ThumbnailPlaceholder extends StatelessWidget {
 
     return ColoredBox(
       key: const ValueKey('video-thumbnail-placeholder'),
-      color: AppColors.background,
+      color: AppPalette.of(context).field,
       child: Align(
         alignment: const Alignment(0, 0.75),
         child: Text(

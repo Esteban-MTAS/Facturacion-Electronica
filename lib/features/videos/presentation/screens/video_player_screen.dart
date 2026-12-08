@@ -295,6 +295,8 @@ class _PlaybackError extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Colors.white54),
+                      // Sin el relieve del tema: van sobre el fondo negro del video.
+                      backgroundBuilder: (context, states, child) => child!,
                     ),
                     icon: const Icon(Icons.refresh_rounded),
                     label: const Text('Reintentar'),
@@ -305,6 +307,8 @@ class _PlaybackError extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white54),
+                        // Sin el relieve del tema: van sobre el fondo negro del video.
+                        backgroundBuilder: (context, states, child) => child!,
                       ),
                       icon: const Icon(Icons.open_in_new_rounded),
                       label: const Text('Abrir en YouTube'),

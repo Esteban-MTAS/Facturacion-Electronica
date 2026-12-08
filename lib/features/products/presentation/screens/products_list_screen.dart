@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_theme.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../shared/widgets/app_feedback.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
 import '../../../../shared/widgets/error_view.dart';
 import '../../../../shared/widgets/loading_view.dart';
 import '../../../../shared/widgets/search_box.dart';
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../../invoices/domain/decimal_amount.dart';
 import '../../application/product_providers.dart';
 import '../../domain/entities/product.dart';
@@ -50,46 +52,34 @@ class _ProductsListScreenState extends ConsumerState<ProductsListScreen> {
   @override
   Widget build(BuildContext context) {
     final products = ref.watch(productsControllerProvider);
-    final text = Theme.of(context).textTheme;
     final count = products.value?.length;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-productos',
+      floatingActionButton: GradientFab(
+        label: 'Nuevo producto',
+        icon: Icons.add_rounded,
         onPressed: () => context.push(ProductRoutes.create),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Nuevo producto'),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text('Productos', style: text.headlineSmall),
-                const SizedBox(width: 10),
-                if (count != null)
-                  Flexible(
-                    child: Text(
-                      _searching
-                          ? '$count resultados'
-                          : (count == 1 ? '1 producto' : '$count productos'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          ScreenHeader(
+            title: 'Productos',
+            subtitle: count == null
+                ? null
+                : _searching
+                ? '$count resultados'
+                : (count == 1 ? '1 producto' : '$count productos'),
+            actions: [
+              IconTile(
+                icon: Icons.inventory_2_rounded,
+                color: AppSection.products.color,
+              ),
+            ],
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: SearchBox(
               hint: 'Buscar por nombre, código o descripción',
               onSearch: (q) {
@@ -132,9 +122,9 @@ class _ProductsListScreenState extends ConsumerState<ProductsListScreen> {
                         ref.read(productsControllerProvider.notifier).refresh(),
                   ),
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
                     itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, i) => ProductTile(
                       product: list[i],
                       onTap: () => context.push(
@@ -143,7 +133,10 @@ class _ProductsListScreenState extends ConsumerState<ProductsListScreen> {
                       ),
                       trailing: IconButton(
                         tooltip: 'Eliminar ${list[i].nombre}',
-                        icon: const Icon(Icons.delete_outline_rounded),
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppPalette.of(context).danger,
+                        ),
                         onPressed: () => _delete(list[i]),
                       ),
                     ),
@@ -174,7 +167,6 @@ class ProductTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final details = [
       if (product.codigo != null) product.codigo!,
       product.tasaItbis == 0 ? 'Exento' : 'ITBIS ${product.tasaItbis} %',
@@ -182,26 +174,22 @@ class ProductTile extends StatelessWidget {
       if (!product.activo) 'Inactivo',
     ].join('  ·  ');
 
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(18),
+    return SoftCard(
+      margin: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.fromLTRB(14, 12, trailing == null ? 14 : 4, 12),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: scheme.secondary.withValues(alpha: 0.12),
-                foregroundColor: scheme.secondary,
-                child: Icon(
-                  product.esServicio
-                      ? Icons.handyman_outlined
-                      : Icons.inventory_2_outlined,
-                  size: 22,
-                ),
+              IconTile(
+                icon: product.esServicio
+                    ? Icons.handyman_rounded
+                    : Icons.inventory_2_rounded,
+                color: product.esServicio
+                    ? AppSection.forum.color
+                    : AppSection.products.color,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -222,7 +210,7 @@ class ProductTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.outline,
+                        color: AppPalette.of(context).muted,
                       ),
                     ),
                   ],
