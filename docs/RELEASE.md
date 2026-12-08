@@ -60,5 +60,6 @@ Comprobaciones antes de publicar:
 | Fecha | Versión | Archivo | SHA-1 | Enlace |
 |---|---|---|---|---|
 | 8 de diciembre de 2026 | 1.0.0 (1) | `Facturacion-ITLA-1.0.0.apk`, 60 408 358 bytes | `8d2a7c4fe6915b409e6a2303d8a9f6a07101fc5a` | [Google Drive](https://drive.google.com/file/d/1d-ijrwYoJFeNC6PCX9mch1nB-yr0LRv5/view?usp=sharing) |
+| 8 de diciembre de 2026 | 1.0.1 (2): Mi empresa, tasas, enlaces seguros y sin reintentos automáticos | `Facturacion-ITLA-1.0.1.apk`, 60 605 462 bytes | `385eacbba0f054a8a8c1e8a842ecf8dcc1190097` | El mismo enlace, reemplazando el archivo con «Administrar versiones» |
 
 Si se publica una APK nueva, añadir una fila y subir `version` en `pubspec.yaml` para que Android la acepte como actualización.
