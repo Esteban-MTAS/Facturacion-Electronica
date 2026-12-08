@@ -1,17 +1,18 @@
 # Estado del proyecto — FACTURACION-ITLA
 
-Última actualización: 8 de diciembre de 2026 (QA-001, EXT-001 y guías de defensa; REL-001 fusionado con el PR #19).
+Última actualización: 8 de diciembre de 2026 (EXT-001: Mi empresa y tasas de cambio; QA-001 y guías de defensa en el PR #20).
 
 ## Tarea actual
 
-**QA-001, EXT-001 y preparación de la defensa** (encargo de Esteban del 8 de diciembre). Rama propuesta: `feature/qa-001-revision`.
+**QA-001, EXT-001 y preparación de la defensa** (encargo de Esteban del 8 de diciembre). Rama `feature/qa-001-revision`, **PR #20** (abierto): commit `89b5109` (QA, extras evaluados y guías) y, pendiente de commit, Mi empresa y tasas.
 
-- **QA-001** (`docs/QA_REPORT.md`): `dart format`, `flutter analyze` y `flutter test` limpios (451 aprobadas, 5 omitidas); matriz de los 8 módulos con evidencias; revisión de seguridad.
+- **QA-001** (`docs/QA_REPORT.md`): `dart format`, `flutter analyze` y `flutter test` limpios (469 aprobadas, 5 omitidas, con Mi empresa y tasas); matriz de los 8 módulos con evidencias; revisión de seguridad.
   - Corregido QA-S1: la app solo abre enlaces `https`, `mailto` y `whatsapp` (`isAllowedExternalUrl` en `lib/shared/media/device_services.dart`, con prueba).
   - Se elimina el archivo suelto `t --reporter expanded` (QA-R3).
   - **Para Esteban antes de la entrega:** el repositorio es privado (QA-R1) y la rama por defecto `main` está muy atrasada respecto a `develop` (QA-R2).
   - Falta el recorrido de evidencia en el teléfono físico (§5 del informe), que deja en la bitácora las llamadas que escriben datos, y revisar la bitácora.
-- **EXT-001** (`docs/EXTRAS.md`): ya hechos modo oscuro, visor de PDF y productos vs. servicios. Se recomienda añadir solo «Mi empresa» (arregla el logo de relleno del PDF, QA-R4) y «Tasas de cambio». Decisión pendiente de Esteban.
+  - Corregido QA-S7: sin reintentos automáticos de Riverpod (`noAutomaticRetry` en `ProviderScope`).
+- **EXT-001** (`docs/EXTRAS.md`): ya estaban modo oscuro, visor de PDF y productos vs. servicios. Esteban eligió añadir **Mi empresa** (`/empresa`: datos y logo de los PDF, arregla QA-R4) y **Tasas de cambio** (`/tasas` con conversor), en Perfil → Herramientas. Detalle en `docs/APP_MODULES.md` §8 bis. Sin escrituras reales todavía: se harán desde la APK en el recorrido de evidencia.
 - **Defensa (ENT-001/ENT-003):** guías en PDF para cada integrante en `docs/defensa/` (reparto del video, guion, cómo funciona la app, dónde está el código, problemas y preguntas probables). Se generan con `docs/defensa/build_guias.py` (HTML) e impresión a PDF con Chrome sin cabeceras; no contienen secretos.
 
 **REL-001 — APK final y descarga** (fusionado con el PR #19) (detalle en `docs/RELEASE.md`):
@@ -87,7 +88,7 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 
 ## Siguientes actividades (en orden)
 
-1. **Decidir EXT-001** (Mi empresa y Tasas, solo Mi empresa o ninguno) y, si se hace, implementarlo antes de grabar.
+1. **Fusionar el PR #20** y **recompilar la APK** con Mi empresa y tasas (`version` ya está en 1.0.1+2 en `pubspec.yaml`). Reemplazar el archivo en Drive con «Administrar versiones» para conservar el enlace y anotar el SHA-1 en `docs/RELEASE.md`.
 2. **Recorrido de evidencia en un teléfono distinto** con la APK de Drive (`docs/QA_REPORT.md` §5): cierra REL-001 y deja todas las llamadas en la bitácora. Escribe datos y emite una factura: lo autoriza Esteban.
 3. **Revisar la bitácora** en «Llamadas al API» del portal.
 4. **Repositorio para la entrega:** hacerlo accesible al profesor y fusionar `develop` en `main` (QA-R1 y QA-R2).

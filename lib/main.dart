@@ -6,5 +6,5 @@ import 'app/app.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const ProviderScope(child: FacturacionApp()));
+  runApp(const ProviderScope(retry: noAutomaticRetry, child: FacturacionApp()));
 }

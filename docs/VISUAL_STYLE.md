@@ -20,7 +20,7 @@ Rediseño del 8 de diciembre de 2026, pedido por Esteban. Se tomó como referenc
 | `success`, `warning`, `danger` | verde, ámbar, rojo | versiones más claras | Estados DGII y avisos |
 
 - **Degradado principal** (`AppColors.primaryGradient`): `#34C8E8` → `#4E4AF2`. Se usa en el botón principal (`FilledButton`), el botón flotante, la pestaña activa, el resumen del Dashboard y las pantallas de acceso.
-- **Color por sección** (`AppSection`): Dashboard violeta, Facturas azul, Clientes naranja, Productos verde azulado, Perfil rosa. También hay colores para verificar, mapa, noticias, foro, videos y cuenta. Cada sección usa el mismo color en la barra inferior, en los accesos y en los menús.
+- **Color por sección** (`AppSection`): Dashboard violeta, Facturas azul, Clientes naranja, Productos verde azulado, Perfil rosa. También hay colores para verificar, mapa, noticias, foro, videos, Mi empresa (cian), tasas (ámbar) y cuenta. Cada sección usa el mismo color en la barra inferior, en los accesos y en los menús.
 
 ## 3. Piezas compartidas (`lib/shared/widgets/soft_ui.dart`)
 

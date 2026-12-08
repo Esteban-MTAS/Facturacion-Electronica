@@ -32,6 +32,8 @@ enum AppSection {
   news(Color(0xFF4C7DFF)),
   forum(Color(0xFF9B6CFF)),
   videos(Color(0xFFFF5A5F)),
+  company(Color(0xFF0EA5B7)),
+  rates(Color(0xFFE59E0B)),
   account(Color(0xFF64748B));
 
   final Color color;

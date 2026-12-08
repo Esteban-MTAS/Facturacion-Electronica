@@ -16,7 +16,7 @@ Revisión del 8 de diciembre de 2026 sobre `develop` (`8c73855`, con el PR #19),
 |---|---|
 | `dart format --set-exit-if-changed lib test integration_test` | 227 archivos, ninguno cambiado |
 | `flutter analyze` | Sin issues |
-| `flutter test` | 451 aprobadas, 5 omitidas (las pruebas reales, que exigen variables de entorno) |
+| `flutter test` | 469 aprobadas, 5 omitidas (las pruebas reales, que exigen variables de entorno) |
 | `git diff --check` | Limpio |
 
 Las pruebas usan dobles (`test/support/`): no llaman a la API ni consumen NCF. Las 5 omitidas son las pruebas reales de AUTH-001/003, API-001, COM-002 y FAC-001, que ya se ejecutaron con autorización en su momento.
@@ -69,6 +69,7 @@ Cada módulo de la rúbrica se otorga si funciona en la APK y en la defensa, y s
 | QA-S4 | Baja | El 404 de `/auth/reset` revela si un correo está registrado. | Comportamiento de la API; documentado. |
 | QA-S5 | Baja | `youtube_player_iframe` no tiene mantenimiento. | Aceptado hasta actualizar Flutter (`docs/VIDEO_MODULE.md`). |
 | QA-S6 | Info | La matrícula va embebida en la APK. | Lo exige el mandato; no es una credencial de sesión. |
+| QA-S7 | Media | Riverpod 3 reintenta por defecto hasta 10 veces (200 ms a 6,4 s) un provider que falla: el perfil, el detalle de una factura o el PDF podían repetir llamadas a la API sin que el usuario lo pidiera. | **Corregido**: `ProviderScope(retry: noAutomaticRetry)` en `main.dart` (y en el arnés de pruebas); el error se muestra y el usuario decide si reintenta. Prueba en `test/features/extras/extras_controllers_test.dart`. |
 
 ## 4. Defectos del repositorio y de la entrega
 
@@ -77,7 +78,7 @@ Cada módulo de la rúbrica se otorga si funciona en la APK y en la defensa, y s
 | QA-R1 | **Alta** | El repositorio de GitHub es **privado** y el PDF de entrega pide un enlace que el profesor pueda abrir. | Esteban: hacerlo público o invitar al profesor como colaborador antes de la entrega. |
 | QA-R2 | **Alta** | La rama por defecto es `main`, muy atrasada respecto a `develop`. Quien abra el repositorio verá la primera versión. | Esteban: fusionar `develop` en `main` (PR `develop` → `main`) antes de la entrega. |
 | QA-R3 | Baja | Archivo suelto `t --reporter expanded` en la raíz (salida de un `git branch -a`, sin secretos), del commit `c3321fd`. | Eliminarlo con `git rm` en esta entrega. |
-| QA-R4 | Media | El PDF de la factura sale con un logo de relleno porque la empresa no está configurada en `/empresa`. El profesor lo verá. | Ver EXT-001 (`docs/EXTRAS.md`): configurar «Mi empresa». |
+| QA-R4 | Media | El PDF de la factura sale con un logo de relleno porque la empresa no está configurada en `/empresa`. El profesor lo verá. | Pantalla «Mi empresa» añadida (EXT-001). Falta guardar los datos y el logo desde la APK (§5, paso 8). |
 
 ## 5. Recorrido de evidencia en el teléfono físico
 
@@ -92,7 +93,7 @@ Sirve a la vez para REL-001 (APK en otro teléfono), para el video y para que **
 | 5 | Mis facturas: detalle, PDF, compartir por WhatsApp, mapa | `GET /facturas`, `GET /facturas/{id}`, `GET /facturas/{id}/pdf`, `POST /facturas/{id}/compartir` |
 | 6 | Adjuntar una foto a la factura y verificar otra por su NCF | `POST /facturas/{id}/adjuntos`, `GET /facturas/verificar` |
 | 7 | Dashboard | `GET /estadisticas` |
-| 8 | Perfil: cambiar la foto | `POST /auth/me/foto` |
+| 8 | Perfil: cambiar la foto. Mi empresa: guardar los datos y subir el logo del equipo. Tasas: convertir un monto | `POST /auth/me/foto`, `GET` y `PUT /empresa`, `POST /empresa/logo`, `GET /tasas` |
 | 9 | Noticias, videos y foro: abrir una noticia, reproducir un video, preguntar y responder | `GET /noticias`, `GET /noticias/{id}`, `GET /videos`, `GET` y `POST /foro/preguntas…` |
 | 10 | Cerrar sesión | `POST /auth/logout` |
 

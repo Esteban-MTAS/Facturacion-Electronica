@@ -184,7 +184,9 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 
 - La rúbrica otorga cada módulo solo si sus llamadas aparecen en la bitácora: las acciones que escriben (CRUD, compartir, adjuntos, foto, foro) hay que hacerlas una vez desde la APK, no basta con las pruebas automáticas.
 - Seguridad: los enlaces que llegan de la API se abren solo si son `https`, `mailto` o `whatsapp`.
-- Extras: no suben la nota de 20, compensan puntos perdidos. Se recomiendan solo Mi empresa (arregla el logo de relleno del PDF) y Tasas (solo lectura).
+- Extras: no suben la nota de 20, compensan puntos perdidos. Esteban eligió Mi empresa (arregla el logo de relleno del PDF) y Tasas (solo lectura); ambos en Perfil → Herramientas.
+- `GET /tasas` real: base `DOP`, 11 monedas, `conversion` solo si se envía `monto`. El conversor deja la cuenta a la API y valida el monto en centésimas.
+- Riverpod 3 reintenta por defecto hasta 10 veces un provider que falla; se desactivó en toda la app con `ProviderScope(retry: noAutomaticRetry)` para no repetir llamadas sin que el usuario lo pida.
 - Las guías de defensa atribuyen a cada integrante lo que muestra el historial de Git: Charleny, UI-001 y CLI-001; Esteban, el resto con Claude. Los módulos de Charleny que hizo Esteban se presentan como de Esteban.
 - Antes de la entrega: el repositorio es privado y `main` (rama por defecto) está atrasada respecto a `develop`.
 

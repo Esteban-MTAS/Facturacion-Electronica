@@ -8,6 +8,13 @@ import '../features/auth/presentation/widgets/auth_session_scope.dart';
 import 'app_theme.dart';
 import 'routes/app_router.dart';
 
+/// Política de reintentos de Riverpod para toda la app: ninguno.
+///
+/// Riverpod 3 reintenta por defecto hasta 10 veces un provider que falla.
+/// Aquí cada fallo de la API se muestra y el usuario decide si reintenta: así
+/// no se repiten llamadas solas ni se acerca el límite de la API (QA-001).
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 class FacturacionApp extends ConsumerStatefulWidget {
   const FacturacionApp({super.key});
 

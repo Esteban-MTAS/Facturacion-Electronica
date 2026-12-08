@@ -160,10 +160,12 @@ class AppTestHarness {
   final sessionRemote = FakeSessionRemoteDataSource();
   final logoutRemote = FakeLogoutRemote();
 
-  /// Productos, historial, dashboard, noticias, foro y perfil en memoria.
+  /// Productos, historial, dashboard, noticias, foro, perfil, Mi empresa y
+  /// tasas en memoria.
   final modules = ModuleTestDoubles();
 
   late final ProviderContainer container = ProviderContainer(
+    retry: noAutomaticRetry,
     overrides: [
       apiMatriculaProvider.overrideWithValue('20240000'),
       secureStorageServiceProvider.overrideWithValue(storage),

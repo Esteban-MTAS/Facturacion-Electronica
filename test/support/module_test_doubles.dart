@@ -1,5 +1,6 @@
 // Dobles en memoria de los módulos de productos, historial de facturas,
-// dashboard, noticias, foro y perfil: ninguna prueba llama a la API real.
+// dashboard, noticias, foro, perfil, Mi empresa y tasas: ninguna prueba
+// llama a la API real.
 
 import 'dart:typed_data';
 
@@ -7,6 +8,8 @@ import 'package:flutter_riverpod/misc.dart';
 
 import 'package:facturacion_electronica/core/errors/api_exception.dart';
 import 'package:facturacion_electronica/features/auth/domain/entities/auth_user.dart';
+import 'package:facturacion_electronica/features/company/application/company_providers.dart';
+import 'package:facturacion_electronica/features/company/domain/company.dart';
 import 'package:facturacion_electronica/features/dashboard/application/dashboard_providers.dart';
 import 'package:facturacion_electronica/features/dashboard/domain/dashboard_stats.dart';
 import 'package:facturacion_electronica/features/forum/application/forum_providers.dart';
@@ -22,6 +25,8 @@ import 'package:facturacion_electronica/features/products/domain/entities/produc
 import 'package:facturacion_electronica/features/products/domain/repositories/product_repository.dart';
 import 'package:facturacion_electronica/features/profile/application/profile_providers.dart';
 import 'package:facturacion_electronica/features/profile/data/profile_repository.dart';
+import 'package:facturacion_electronica/features/rates/application/rates_providers.dart';
+import 'package:facturacion_electronica/features/rates/domain/exchange_rates.dart';
 
 mixin _Failable {
   ApiException? failure;
@@ -386,6 +391,115 @@ class FakeProfileRepository with _Failable implements ProfileRepository {
   }
 }
 
+class FakeCompanyRepository with _Failable implements CompanyRepository {
+  Company company = const Company(
+    configurada: false,
+    nombre: 'Ana Pérez',
+    correo: 'ana@correo.test',
+    rncImpreso: '130000000',
+    logoPorDefectoUrl: 'https://ejemplo.test/logo-defecto.png',
+  );
+  final List<CompanyInput> updates = [];
+  final List<String> logoUploads = [];
+  int logoDeletes = 0;
+  int fetches = 0;
+
+  @override
+  Future<Company> fetch() async {
+    fetches++;
+    check();
+    return company;
+  }
+
+  @override
+  Future<Company> update(CompanyInput input) async {
+    check();
+    updates.add(input);
+    company = Company(
+      configurada: true,
+      nombre: input.nombre.trim(),
+      nombreComercial: input.nombreComercial.trim(),
+      direccion: input.direccion.trim(),
+      telefono: input.telefono.trim(),
+      correo: input.correo.trim(),
+      sitioWeb: input.sitioWeb.trim(),
+      rncImpreso: company.rncImpreso,
+      logoUrl: company.logoUrl,
+      logoPorDefectoUrl: company.logoPorDefectoUrl,
+    );
+    return company;
+  }
+
+  @override
+  Future<String> uploadLogo({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    check();
+    logoUploads.add(filename);
+    const url = 'https://ejemplo.test/logo.png';
+    company = Company(
+      configurada: company.configurada,
+      nombre: company.nombre,
+      rncImpreso: company.rncImpreso,
+      logoUrl: url,
+      logoPorDefectoUrl: company.logoPorDefectoUrl,
+    );
+    return url;
+  }
+
+  @override
+  Future<void> deleteLogo() async {
+    check();
+    logoDeletes++;
+  }
+}
+
+class FakeExchangeRatesRepository
+    with _Failable
+    implements ExchangeRatesRepository {
+  static const _tasas = [
+    ExchangeRate(moneda: 'EUR', nombre: 'Euro', dopPorUnidad: 66.5),
+    ExchangeRate(moneda: 'JPY', nombre: 'Yen japonés', dopPorUnidad: 0.3921),
+    ExchangeRate(
+      moneda: 'USD',
+      nombre: 'Dólar estadounidense',
+      dopPorUnidad: 61.315838,
+    ),
+  ];
+
+  int fetches = 0;
+  final List<(int, String, String)> conversions = [];
+
+  @override
+  Future<ExchangeRates> fetchRates() async {
+    fetches++;
+    check();
+    return const ExchangeRates(base: 'DOP', tasas: _tasas, fuente: 'prueba');
+  }
+
+  @override
+  Future<ExchangeRates> convert({
+    required int montoCentesimas,
+    required String de,
+    required String a,
+  }) async {
+    check();
+    conversions.add((montoCentesimas, de, a));
+    return ExchangeRates(
+      base: 'DOP',
+      tasas: _tasas,
+      conversion: CurrencyConversion(
+        monto: montoCentesimas / 100,
+        de: de,
+        a: a,
+        resultado: 6131.58,
+        tasa: 61.315838,
+      ),
+    );
+  }
+}
+
 /// Dobles de todos los módulos con sus overrides.
 class ModuleTestDoubles {
   final products = FakeProductRepository();
@@ -394,6 +508,8 @@ class ModuleTestDoubles {
   final news = FakeNewsRepository();
   final forum = FakeForumRepository();
   final profile = FakeProfileRepository();
+  final company = FakeCompanyRepository();
+  final rates = FakeExchangeRatesRepository();
 
   List<Override> get overrides => [
     productRepositoryProvider.overrideWithValue(products),
@@ -402,5 +518,7 @@ class ModuleTestDoubles {
     newsRepositoryProvider.overrideWithValue(news),
     forumRepositoryProvider.overrideWithValue(forum),
     profileRepositoryProvider.overrideWithValue(profile),
+    companyRepositoryProvider.overrideWithValue(company),
+    exchangeRatesRepositoryProvider.overrideWithValue(rates),
   ];
 }

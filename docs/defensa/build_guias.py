@@ -89,7 +89,7 @@ REPARTO = [
     ("3. Clientes", "Charleny", "Lista con búsqueda, crear un cliente consultando el RNC en la DGII, editar y eliminar. Explica su módulo.", "1:30"),
     ("4. Productos y nueva factura", "Esteban", "Catálogo de productos. Factura 32: elegir cliente y productos, ver los totales confirmados por la API, la ubicación GPS, emitir y la respuesta de la DGII.", "2:00"),
     ("5. Mis facturas", "Esteban", "Detalle con estado DGII, PDF dentro de la app, compartir por WhatsApp, mapa con un marcador por factura, adjuntar foto y verificar una factura.", "1:30"),
-    ("6. Dashboard y perfil", "Esteban", "Resumen (total, ITBIS, cantidad) con el gráfico. Perfil con foto, cambiar clave y cerrar sesión.", "1:00"),
+    ("6. Dashboard y perfil", "Esteban", "Resumen (total, ITBIS, cantidad) con el gráfico. Perfil con foto, Mi empresa (datos y logo de los PDF), tasas de cambio, cambiar clave y cerrar sesión.", "1:15"),
     ("7. Contenido", "Charleny", "Noticias con detalle, videos con reproducción y foro (ver, preguntar, responder). Aclara que los programó Esteban y explica cómo se usan.", "1:00"),
     ("8. Cierre", "Ambos", "Cómo se organizaron (Trello, ramas y PR hacia develop), un problema resuelto cada uno y el modo oscuro.", "0:40"),
 ]
@@ -144,6 +144,7 @@ Lo común está en <code>lib/core</code> (red, errores, almacenamiento) y <code>
 <li><b>Dashboard:</b> <code>GET /estadisticas</code>; el gráfico de barras está hecho con widgets propios.</li>
 <li><b>Cámara:</b> foto de perfil y adjuntos con <code>image_picker</code> (cámara o galería), comprimidos antes de subirlos (máx. 6 MB).</li>
 <li><b>Contenido:</b> noticias con detalle, videos de YouTube dentro de la app y foro con preguntas y respuestas.</li>
+<li><b>Extras:</b> modo oscuro, PDF dentro de la app, productos y servicios, <b>Mi empresa</b> (datos y logo que salen en los PDF, <code>/empresa</code>) y <b>tasas de cambio</b> con conversor (<code>GET /tasas</code>).</li>
 <li><b>Diseño:</b> estilo en relieve, icono con las caras del equipo y modo claro u oscuro según el teléfono.</li>
 </ul>
 """
@@ -245,7 +246,7 @@ Muestra el catálogo y abre «Nueva factura». «Elijo el cliente y los producto
 <div class="say"><b class="t">Bloque 5 · Mis facturas</b>
 «En el detalle se ven los productos y el estado DGII. El PDF se abre dentro de la app, con su código QR. Puedo compartirla por WhatsApp con un enlace que dura 72 horas. En el mapa cada factura tiene un marcador donde se emitió. También puedo adjuntar una foto y verificar una factura.»</div>
 <div class="say"><b class="t">Bloque 6 · Dashboard y perfil</b>
-«El inicio resume el total, el ITBIS y la cantidad, con un gráfico. En el perfil cambio la foto con la cámara, cambio la clave o cierro sesión. La sesión queda guardada cifrada; si el token expira, la app vuelve al login.»</div>
+«El inicio resume el total, el ITBIS y la cantidad, con un gráfico. En el perfil cambio la foto con la cámara. En Mi empresa están los datos y el logo que salen en el PDF, y en Tasas de cambio convierto un monto con la API. También cambio la clave o cierro sesión. La sesión queda guardada cifrada; si el token expira, la app vuelve al login.»</div>
 <div class="say"><b class="t">Bloque 8 · Cierre (con Charleny)</b>
 «Nos organizamos con Trello y GitHub: una rama por tarea y Pull Requests hacia develop. Un problema que resolví fue que los totales coincidieran al centavo con la API: comprobé cómo redondea y calculé con enteros.» Cambia el teléfono a modo oscuro para mostrarlo.</div>
 """
@@ -266,6 +267,7 @@ esteban_codigo = """
 <tr><td>Estado DGII cada 3 s</td><td><code>lib/features/invoices/application/invoice_status_controller.dart</code></td></tr>
 <tr><td>PDF, mapa y detalle</td><td><code>lib/features/invoices/presentation/screens/invoice_pdf_screen.dart</code>, <code>invoice_map_screen.dart</code>, <code>invoice_detail_screen.dart</code></td></tr>
 <tr><td>Dashboard y gráfico</td><td><code>lib/features/dashboard/presentation/dashboard_screen.dart</code>, <code>bar_chart.dart</code></td></tr>
+<tr><td>Mi empresa y tasas (extras)</td><td><code>lib/features/company/</code>, <code>lib/features/rates/</code></td></tr>
 <tr><td>Tema claro/oscuro</td><td><code>lib/app/app_theme.dart</code> (<code>AppPalette</code>)</td></tr>
 </table>
 """

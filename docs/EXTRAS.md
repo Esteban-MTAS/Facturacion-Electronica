@@ -40,11 +40,15 @@ No hacer los demás: el esfuerzo o el riesgo no compensan a pocos días de la en
 
 ## 4. Condiciones
 
-- Rama propia desde `develop` (`feature/ext-001-empresa-tasas`) y PR hacia `develop`, como el resto.
+- Una rama con PR hacia `develop`, como el resto. Al final se usó la de QA-001 (`feature/qa-001-revision`, PR #20).
 - Pruebas con dobles, sin llamar a la API.
 - Prueba real mínima con autorización de Esteban: un `PUT /empresa` y un `POST /empresa/logo` (con el logo del equipo), y un `GET /tasas`. Ninguna emisión.
 - Si algo falla cerca de la entrega, se deja fuera sin afectar a los ocho módulos.
 
 ## 5. Decisión
 
-Pendiente de Esteban: hacer Mi empresa y Tasas (recomendado), solo Mi empresa, o ninguno.
+Esteban eligió **Mi empresa y Tasas** el 8 de diciembre de 2026. Implementados en la rama `feature/qa-001-revision` (detalle en `docs/APP_MODULES.md` §8 bis):
+
+- Pantallas `/empresa` y `/tasas`, con accesos en Perfil → Herramientas.
+- Pruebas con dobles: contrato, controladores y flujo en la app.
+- Lecturas reales: dos `GET /tasas` con la matrícula para confirmar el formato. **No** se hizo ningún `PUT /empresa` ni se subió el logo: se harán desde la APK en el recorrido de evidencia (`docs/QA_REPORT.md` §5), para que queden en la bitácora.

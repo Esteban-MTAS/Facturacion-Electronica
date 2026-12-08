@@ -10,14 +10,17 @@ import '../../../shared/widgets/soft_ui.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/application/auth_route_guard.dart';
 import '../../auth/presentation/widgets/logout_confirmation.dart';
+import '../../company/presentation/company_routes.dart';
 import '../../forum/presentation/forum_routes.dart';
 import '../../invoices/presentation/invoice_routes.dart';
 import '../../news/presentation/news_routes.dart';
+import '../../rates/presentation/rates_routes.dart';
 import '../../videos/presentation/video_routes.dart';
 import '../application/profile_providers.dart';
 
 /// Perfil (PER-001): foto (cámara o galería), datos de la cuenta, accesos al
-/// contenido y a las herramientas, cambio de contraseña y cierre de sesión.
+/// contenido y a las herramientas (incluidas Mi empresa y tasas, EXT-001),
+/// cambio de contraseña y cierre de sesión.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -230,6 +233,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 'Verificar una factura',
                 AppSection.verify,
                 () => context.push(InvoiceRoutes.verify),
+              ),
+              _MenuItem(
+                Icons.storefront_rounded,
+                'Mi empresa',
+                AppSection.company,
+                () => context.push(CompanyRoutes.company),
+              ),
+              _MenuItem(
+                Icons.currency_exchange_rounded,
+                'Tasas de cambio',
+                AppSection.rates,
+                () => context.push(RatesRoutes.rates),
               ),
             ],
           ),
