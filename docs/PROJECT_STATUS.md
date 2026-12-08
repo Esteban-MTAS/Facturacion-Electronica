@@ -52,15 +52,15 @@
 - **COM-002** está en `develop` con el **PR #10**; faltan confirmar los `GET /videos` en el portal y la revisión cruzada.
 - **AUTH-003** está en `develop` con el **PR #8**; falta la revisión cruzada.
 
-## Estado del tablero (consulta del 7 de diciembre de 2026)
+## Estado del tablero (consulta del 8 de diciembre de 2026)
 
 | Lista | Tarjetas |
 |---|---|
-| Completado (13) | REQ-001, DEV-001, DEV-002, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, DEV-003, COM-002 |
-| En pruebas | FAC-002 |
-| En progreso (Charleny) | CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001, COM-001, COM-003 |
-| Por hacer | FAC-001, FAC-003, DASH-001 (Esteban), UI-002 (Ambos) |
-| Backlog | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), REL-001 (Esteban), ENT-002 (Charleny) |
+| Completado (24) | REQ-001, DEV-001, DEV-002, DEV-003, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, COM-001, COM-002, COM-003, FAC-001, FAC-002, CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001 |
+| En progreso | FAC-003, DASH-001 (Esteban), UI-002 (Ambos) |
+| Por hacer | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), ENT-002 (Charleny), REL-001 (Esteban) |
+
+Las tres tarjetas en progreso cumplen sus criterios de aceptación en el código del PR #16 (UI-002 con el commit `cd49607`). Pueden pasar a Completado cuando el PR se fusione en `develop` y Charleny haga la revisión cruzada que pide cada tarjeta. A UI-002 le falta además que Esteban revise el rediseño en el teléfono.
 
 Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charleny); FAC-003 ← FAC-001 y FAC-002; DASH-001 ← API-001 y FAC-003. Las tarjetas no se han movido: lo decide Esteban.
 
