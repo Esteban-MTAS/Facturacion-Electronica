@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_route_guard.dart';
 import '../../features/auth/presentation/widgets/logout_confirmation.dart';
+import '../../features/clientes/presentation/screens/clientes_list_screen.dart';
 import '../../features/invoices/presentation/invoice_routes.dart';
 import '../../features/videos/presentation/video_routes.dart';
 import '../widgets/empty_state_view.dart';
@@ -18,6 +19,7 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   static const _dashboard = 0;
+  static const _clientes = 1;
   static const _facturas = 3;
   static const _perfil = 4;
 
@@ -64,6 +66,9 @@ class _MainShellState extends ConsumerState<MainShell> {
                       context.push(AuthRoutes.accountPassword),
                   onCerrarSesion: _cerrarSesion,
                 )
+              : _indice == _clientes
+              // CLI-001 (Charleny): lista de clientes.
+              ? const ClientesListScreen()
               : _indice == _dashboard
               // PROVISIONAL hasta DASH-001 (Esteban): acceso a los videos
               // (COM-002). El menú de contenido (noticias, videos, foro) se

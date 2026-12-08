@@ -9,6 +9,9 @@ import '../../features/auth/presentation/screens/password_change_required_screen
 import '../../features/auth/presentation/screens/password_recovery_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/clientes/domain/entities/cliente.dart';
+import '../../features/clientes/presentation/cliente_routes.dart';
+import '../../features/clientes/presentation/screens/cliente_form_screen.dart';
 import '../../features/invoices/presentation/invoice_routes.dart';
 import '../../features/invoices/presentation/screens/invoice_form_screen.dart';
 import '../../features/videos/presentation/screens/video_player_screen.dart';
@@ -95,6 +98,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      // CLI-001: alta y edición de clientes (rutas protegidas). La lista vive
+      // en la pestaña Clientes de MainShell.
+      GoRoute(
+        path: ClienteRoutes.nuevo,
+        name: 'cliente-nuevo',
+        builder: (context, state) => const ClienteFormScreen(),
+      ),
+      GoRoute(
+        path: ClienteRoutes.editarPattern,
+        name: 'cliente-editar',
+        builder: (context, state) =>
+            ClienteFormScreen(cliente: state.extra as Cliente?),
       ),
       // FAC-001: formulario de factura con la ubicación de FAC-002 (ruta
       // protegida).
