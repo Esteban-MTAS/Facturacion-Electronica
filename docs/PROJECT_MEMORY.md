@@ -201,3 +201,4 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - El lanzador de Android guarda los iconos en caché: tras instalar un icono nuevo hay que ejecutar `adb shell am force-stop com.google.android.apps.nexuslauncher`. El cajón de apps del emulador se abre con `adb shell input keyevent 284`.
 - Para dar a todos los botones un degradado o un relieve desde el tema se usa `ButtonStyle.backgroundBuilder`. Un botón concreto vuelve al fondo normal con `backgroundBuilder: (context, states, child) => child!`.
 - Para revisar el modo oscuro en el emulador se usa `adb shell cmd uimode night yes` (`no` para volver al claro). La app cambia sin reiniciarse.
+- Antes de subir más commits a una rama con PR, comprobar que el PR siga abierto (`gh pr view <n> --json state`). El PR #16 se fusionó con su primer commit, y los tres siguientes tuvieron que ir en el PR #17.
