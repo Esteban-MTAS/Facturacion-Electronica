@@ -31,6 +31,7 @@ El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar 
   - `ImagePickerService`: cámara o galería, con la imagen reducida a 1600 px y calidad 82.
   - `UrlOpener`: abre la URL en una app externa.
   - Ambos tienen un provider para sustituirlos en las pruebas.
+- `shared/widgets/fields_on_background.dart` (`FieldsOnBackground`): rellena con el color de superficie los campos de un formulario que va directamente sobre el fondo.
 - `shared/widgets/app_feedback.dart` (`showAppMessage`, `confirmAction`), `search_box.dart` (búsqueda con espera de 500 ms) y `shared/formatting/app_date.dart` (fechas en español sin `intl`).
 
 ## 3. Productos (PRO-001)
@@ -107,12 +108,13 @@ El Perfil agrupa los accesos a Noticias, Videos, Foro, Mapa, Verificar, Cambiar 
   - Dashboard.
   - Crear un producto.
   - Detalle de factura y compartir por WhatsApp.
+  - El detalle no repite «Aceptado», pero sí muestra el motivo de un rechazo.
   - Noticias.
   - Responder en el foro.
 - Ninguna prueba automática llama a la API real ni emite facturas.
 
 ## 11. Limitaciones
 
-- Faltan las pruebas en teléfono físico: cámara, mapa, PDF y enlaces de WhatsApp y correo.
+- Probado en el emulador contra la API real solo en modo lectura (dashboard, facturas, PDF, mapa, verificar, productos, perfil, noticias y foro). Faltan el teléfono físico, la cámara y las acciones que escriben en la API.
 - El mapa necesita internet para las teselas de OpenStreetMap.
 - Las imágenes de noticias y fotos se cargan de la red sin caché en disco.

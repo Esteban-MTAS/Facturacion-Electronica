@@ -11,6 +11,7 @@ import '../../../invoices/domain/entities/invoice_line.dart';
 import '../../../invoices/domain/entities/invoice_type.dart';
 import '../../application/product_providers.dart';
 import '../../domain/entities/product.dart';
+import '../../../../shared/widgets/fields_on_background.dart';
 
 /// Validaciones del formulario de producto (las mismas reglas que la API).
 abstract final class ProductValidators {
@@ -122,111 +123,113 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       appBar: AppBar(
         title: Text(_editing ? 'Editar producto' : 'Nuevo producto'),
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SegmentedButton<ItemKind>(
-                  segments: const [
-                    ButtonSegment(
-                      value: ItemKind.bien,
-                      label: Text('Producto'),
-                      icon: Icon(Icons.inventory_2_outlined),
-                    ),
-                    ButtonSegment(
-                      value: ItemKind.servicio,
-                      label: Text('Servicio'),
-                      icon: Icon(Icons.handyman_outlined),
-                    ),
-                  ],
-                  selected: {_kind},
-                  onSelectionChanged: (s) => setState(() => _kind = s.first),
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  controller: _name,
-                  label: 'Nombre',
-                  validator: ProductValidators.name,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _price,
-                  validator: ProductValidators.price,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: 'Precio sin ITBIS',
-                    prefixText: 'RD\$ ',
-                    helperText: cents == null || _itbis == 0
-                        ? null
-                        : 'Con ITBIS: ${DecimalAmount.money(cents + (cents * _itbis / 100).round())}',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: _itbis,
-                  decoration: const InputDecoration(labelText: 'ITBIS'),
-                  items: [
-                    for (final rate in InvoiceLimits.itbisRates)
-                      DropdownMenuItem(
-                        value: rate,
-                        child: Text(rate == 0 ? 'Exento (0 %)' : '$rate %'),
+      body: FieldsOnBackground(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<ItemKind>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ItemKind.bien,
+                        label: Text('Producto'),
+                        icon: Icon(Icons.inventory_2_outlined),
                       ),
-                  ],
-                  onChanged: (v) => setState(() => _itbis = v ?? 18),
-                ),
-                const SizedBox(height: 12),
-                AppTextField(
-                  controller: _code,
-                  label: 'Código (opcional)',
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 12),
-                AppTextField(
-                  controller: _category,
-                  label: 'Categoría (opcional)',
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _description,
-                  maxLines: 3,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Descripción (opcional)',
+                      ButtonSegment(
+                        value: ItemKind.servicio,
+                        label: Text('Servicio'),
+                        icon: Icon(Icons.handyman_outlined),
+                      ),
+                    ],
+                    selected: {_kind},
+                    onSelectionChanged: (s) => setState(() => _kind = s.first),
                   ),
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Disponible para facturar'),
-                  subtitle: Text(
-                    _active
-                        ? 'Aparece al elegir productos en una factura.'
-                        : 'No aparece al facturar.',
-                    style: theme.textTheme.bodySmall,
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    controller: _name,
+                    label: 'Nombre',
+                    validator: ProductValidators.name,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
                   ),
-                  value: _active,
-                  onChanged: (v) => setState(() => _active = v),
-                ),
-                const SizedBox(height: 16),
-                PrimaryButton(
-                  texto: _editing ? 'Guardar cambios' : 'Crear producto',
-                  cargando: _saving,
-                  onPressed: _save,
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _price,
+                    validator: ProductValidators.price,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: 'Precio sin ITBIS',
+                      prefixText: 'RD\$ ',
+                      helperText: cents == null || _itbis == 0
+                          ? null
+                          : 'Con ITBIS: ${DecimalAmount.money(cents + (cents * _itbis / 100).round())}',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<int>(
+                    initialValue: _itbis,
+                    decoration: const InputDecoration(labelText: 'ITBIS'),
+                    items: [
+                      for (final rate in InvoiceLimits.itbisRates)
+                        DropdownMenuItem(
+                          value: rate,
+                          child: Text(rate == 0 ? 'Exento (0 %)' : '$rate %'),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _itbis = v ?? 18),
+                  ),
+                  const SizedBox(height: 12),
+                  AppTextField(
+                    controller: _code,
+                    label: 'Código (opcional)',
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: 12),
+                  AppTextField(
+                    controller: _category,
+                    label: 'Categoría (opcional)',
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _description,
+                    maxLines: 3,
+                    minLines: 1,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Descripción (opcional)',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Disponible para facturar'),
+                    subtitle: Text(
+                      _active
+                          ? 'Aparece al elegir productos en una factura.'
+                          : 'No aparece al facturar.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    value: _active,
+                    onChanged: (v) => setState(() => _active = v),
+                  ),
+                  const SizedBox(height: 16),
+                  PrimaryButton(
+                    texto: _editing ? 'Guardar cambios' : 'Crear producto',
+                    cargando: _saving,
+                    onPressed: _save,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

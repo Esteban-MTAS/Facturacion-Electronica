@@ -13,6 +13,7 @@ import '../../../shared/widgets/search_box.dart';
 import '../application/forum_providers.dart';
 import '../domain/forum.dart';
 import 'forum_routes.dart';
+import '../../../shared/widgets/fields_on_background.dart';
 
 /// Foro de la comunidad (COM-003): preguntas de todos los estudiantes.
 class ForumListScreen extends ConsumerStatefulWidget {
@@ -248,46 +249,48 @@ class _ForumAskScreenState extends ConsumerState<ForumAskScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva pregunta')),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              TextFormField(
-                controller: _title,
-                maxLength: 150,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Pregunta',
-                  hintText: '¿Qué diferencia hay entre e-CF 31 y 32?',
+      body: FieldsOnBackground(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                TextFormField(
+                  controller: _title,
+                  maxLength: 150,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Pregunta',
+                    hintText: '¿Qué diferencia hay entre e-CF 31 y 32?',
+                  ),
+                  validator: (v) => (v?.trim().length ?? 0) < 5
+                      ? 'Escribe tu pregunta (al menos 5 caracteres).'
+                      : null,
                 ),
-                validator: (v) => (v?.trim().length ?? 0) < 5
-                    ? 'Escribe tu pregunta (al menos 5 caracteres).'
-                    : null,
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _body,
-                minLines: 4,
-                maxLines: 10,
-                maxLength: 2000,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Detalles',
-                  alignLabelWithHint: true,
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _body,
+                  minLines: 4,
+                  maxLines: 10,
+                  maxLength: 2000,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Detalles',
+                    alignLabelWithHint: true,
+                  ),
+                  validator: (v) => (v?.trim().isEmpty ?? true)
+                      ? 'Explica un poco más tu pregunta.'
+                      : null,
                 ),
-                validator: (v) => (v?.trim().isEmpty ?? true)
-                    ? 'Explica un poco más tu pregunta.'
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              PrimaryButton(
-                texto: 'Publicar pregunta',
-                cargando: _sending,
-                onPressed: _send,
-              ),
-            ],
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  texto: 'Publicar pregunta',
+                  cargando: _sending,
+                  onPressed: _send,
+                ),
+              ],
+            ),
           ),
         ),
       ),

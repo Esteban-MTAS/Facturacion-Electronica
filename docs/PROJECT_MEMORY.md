@@ -162,6 +162,7 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Una línea del catálogo pierde el `producto_id` si se editan sus datos.
 - Dependencias nuevas fijadas: `image_picker 1.2.4`, `flutter_map 8.4.0`, `latlong2 0.10.1` y `pdfx 2.11.1`.
 - `AppTestHarness` trae por defecto los dobles de los módulos nuevos: las pantallas del shell ya no llegan a Dio en las pruebas.
+- Publicado en el commit `61755c0` y el PR #16. El recorrido en el emulador contra la API real (solo lectura) encontró tres fallos visuales, corregidos en la misma rama: campos invisibles sobre el fondo, la atribución del mapa bajo la barra de gestos y el «Aceptado» repetido en el detalle.
 
 ## Lecciones
 
@@ -187,3 +188,6 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Al manejar el emulador con `adb shell input`, no deslizar con el teclado abierto: el deslizamiento se convierte en escritura por gestos sobre el campo enfocado. Ocultar antes el teclado (`KEYCODE_BACK`) y revisar los campos en una captura antes de emitir.
 - Las pantallas cortas (Perfil, formularios) usan `SingleChildScrollView`: con `ListView`, los elementos fuera de la ventana de prueba (800×600) no se construyen y `find.text` no los encuentra.
 - En las pruebas de widget, después de `ensureVisible` hace falta un `pump()` antes de `tap`: si no, el toque usa la posición anterior al desplazamiento.
+- El tema rellena los campos con el color de fondo de la app: solo se ven dentro de una tarjeta blanca. Un formulario que va directamente sobre el fondo se envuelve en `FieldsOnBackground`.
+- La matrícula entra con `String.fromEnvironment`: toda APK (depuración o release) se compila con `--dart-define-from-file=.env`, o la app falla con `API_NOT_CONFIGURED`.
+- Detener una tarea en segundo plano no detiene Gradle: antes de volver a compilar, comprobar que no quede un proceso de compilación; dos compilaciones a la vez fallan con `!zip.isFile()`.

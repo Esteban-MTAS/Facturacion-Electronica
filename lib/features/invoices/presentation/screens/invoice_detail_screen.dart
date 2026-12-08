@@ -221,6 +221,9 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
       mensaje = status.invoice.mensajeDgii ?? mensaje;
       polling = status.polling;
     }
+    // La DGII suele responder solo «Aceptado»: no se repite el estado. Un
+    // mensaje con más palabras (por ejemplo, un motivo de rechazo) se muestra.
+    if (_repeatsStatus(mensaje, estado)) mensaje = null;
     final (icon, color) = dgiiStatusStyle(estado, theme.colorScheme);
     final fecha = AppDate.fromApi(
       record.fechaEmision ?? record.creado?.toIso8601String(),
@@ -558,4 +561,13 @@ class _AmountRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `true` si el mensaje de la DGII es una sola palabra que repite el estado
+/// («Aceptado» frente a «Aceptada por la DGII»).
+bool _repeatsStatus(String? mensaje, DgiiStatus estado) {
+  final text = mensaje?.trim().toLowerCase() ?? '';
+  if (text.isEmpty) return true;
+  if (text.contains(' ') || text.length < 6) return false;
+  return estado.label.toLowerCase().startsWith(text.substring(0, 6));
 }

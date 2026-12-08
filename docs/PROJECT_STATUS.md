@@ -4,7 +4,7 @@
 
 ## Tarea actual
 
-**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado y probado con dobles; pendiente de commit y PR hacia `develop`, en la misma rama que FAC-003.
+**Terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado en el commit `61755c0` y publicado en el **PR #16** hacia `develop` (misma rama que FAC-003). Los ajustes visuales del recorrido en el emulador van en un segundo commit de la misma rama.
 
 - Rama: `feature/fac-003-emission` (base `develop`, `29a7a9a`).
 - **FAC-003**: emisión con ubicación y `uid`, resultado y estado DGII. Detalle en `docs/INVOICE_ISSUE.md`. Prueba real autorizada: 32 `E320000002032` y 31 `E310000002013`, ambas aceptadas.
@@ -18,9 +18,16 @@
 - Navegación de cinco pestañas: Dashboard, Facturas, Clientes, Productos y Perfil.
 - Pruebas nuevas: dobles de todos los módulos en el arnés, más datos, controladores y app completa (`docs/APP_MODULES.md` §10).
 - Verificación del 8 de diciembre:
-  - `dart format`, `flutter analyze` (sin issues), `flutter test` (448 pasan, 5 omitidas por ser pruebas reales) y `git diff --check`, todo limpio.
-  - APK release arm64 de 20,1 MB (`build/app/outputs/flutter-apk/app-release.apk`), firmada con la clave de depuración.
-  - **Sin prueba en el emulador ni en teléfono**: los módulos nuevos no se han probado contra la API real desde la app.
+  - `dart format`, `flutter analyze` (sin issues), `flutter test` (449 pasan tras las correcciones del recorrido, 5 omitidas por ser pruebas reales) y `git diff --check`, todo limpio.
+  - La APK release arm64 de 20,1 MB se compiló **sin `--dart-define-from-file=.env`**: no lleva la matrícula y falla con `API_NOT_CONFIGURED`. Hay que recompilarla con `flutter build apk --release --target-platform android-arm64 --dart-define-from-file=.env`. Va firmada con la clave de depuración.
+- Recorrido en el emulador (Pixel 7 Pro, APK de depuración con `.env`), API real y **solo lectura**:
+  - Funcionan: dashboard, lista y detalle de facturas, visor del PDF con QR, mapa (2 marcadores), verificación de `E310000002013`, productos, perfil, noticias con detalle y foro con detalle.
+  - No se probó lo que escribe en la API: crear productos, compartir, adjuntar, subir foto, preguntar y responder.
+  - Corregido tras el recorrido:
+    - Campos invisibles sobre el fondo (formulario de producto, verificar y preguntar en el foro): `shared/widgets/fields_on_background.dart`.
+    - La atribución de OpenStreetMap quedaba bajo la barra de gestos.
+    - El detalle repetía «Aceptado» debajo de «Aceptada por la DGII»; el motivo de un rechazo sí se muestra. Prueba nueva en `test/app/modules_app_test.dart`.
+  - El PDF muestra un logo de relleno porque la empresa no tiene logo configurado en `/empresa`.
 
 ### Integrado hoy en `develop`
 
@@ -50,8 +57,8 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 
 ## Siguientes actividades (en orden)
 
-1. **Ajustes visuales** (Esteban) sobre las pantallas nuevas.
-2. **Publicar** (Esteban): commit, push y PR hacia `develop` con `gh pr create --base develop`.
+1. **Ajustes visuales** (Esteban) sobre las pantallas nuevas, y commit de las correcciones del recorrido en la rama del PR #16.
+2. **Recompilar la APK release** con `--dart-define-from-file=.env` y fusionar el PR #16 tras la revisión.
 3. **Prueba en teléfono físico** con la APK release: GPS, cámara (perfil y adjuntos), mapa, PDF, WhatsApp y correo.
 4. **Entregables que no son código**:
    - Icono con las caras del equipo (hacen falta las fotos).
@@ -78,7 +85,7 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 - FAC-002: sin prueba en teléfono físico. `isMocked` no detecta un dispositivo modificado.
 - `youtube_player_iframe` está marcado como «no longer maintained»; su sucesor exige Flutter ≥3.50. Ver `docs/VIDEO_MODULE.md` §10.
 - La reproducción depende de YouTube: si un video no se puede insertar, queda la opción «Abrir en YouTube».
-- Las únicas operaciones reales contra la API se han hecho desde el PC (pruebas reales); ninguna desde la APK.
+- Las operaciones reales que escriben en la API se han hecho desde el PC o con la emisión autorizada de FAC-003; desde la APK solo se han hecho consultas.
 - Tras el cambio de contraseña, el token anterior sigue siendo válido en la API real. Otras sesiones abiertas probablemente tampoco se cierran; no se ha comprobado.
 - La clave temporal se ve en pantalla sin `FLAG_SECURE`: puede quedar en capturas o en la vista de aplicaciones recientes.
 - El 404 de `/auth/reset` revela si un correo está registrado (comportamiento de la API).

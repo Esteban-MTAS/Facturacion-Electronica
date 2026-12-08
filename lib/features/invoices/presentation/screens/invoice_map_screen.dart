@@ -112,8 +112,11 @@ class _InvoiceMapState extends State<_InvoiceMap> {
                   ),
               ],
             ),
-            SimpleAttributionLayer.singleLink(
-              text: '© colaboradores de OpenStreetMap',
+            // Por encima de la barra de gestos de Android.
+            SafeArea(
+              child: SimpleAttributionLayer.singleLink(
+                text: '© colaboradores de OpenStreetMap',
+              ),
             ),
           ],
         ),
