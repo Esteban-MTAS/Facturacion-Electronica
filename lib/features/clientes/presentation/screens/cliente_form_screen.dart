@@ -5,8 +5,29 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../application/cliente_providers.dart';
 import '../../application/clientes_controller.dart';
 import '../../domain/entities/cliente.dart';
+
+/// El RNC es opcional; si se escribe debe tener 9 (RNC) u 11 (cédula)
+/// dígitos, como pide el contrato de la API.
+String? validarRnc(String? valor) {
+  final texto = valor?.trim() ?? '';
+  if (texto.isEmpty) return null;
+  if (!RegExp(r'^\d{9}(\d{2})?$').hasMatch(texto)) {
+    return 'Debe tener 9 dígitos (RNC) u 11 (cédula), solo números.';
+  }
+  return null;
+}
+
+String? validarCorreo(String? valor) {
+  final texto = valor?.trim() ?? '';
+  if (texto.isEmpty) return null;
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto)) {
+    return 'Escribe un correo válido, por ejemplo nombre@dominio.com.';
+  }
+  return null;
+}
 
 class ClienteFormScreen extends ConsumerStatefulWidget {
   final Cliente? cliente;
@@ -34,6 +55,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
     text: widget.cliente?.direccion ?? '',
   );
   bool _guardando = false;
+  bool _consultando = false;
 
   bool get _esEdicion => widget.cliente != null;
 
@@ -45,6 +67,58 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
     _telefonoCtrl.dispose();
     _direccionCtrl.dispose();
     super.dispose();
+  }
+
+  void _avisar(String mensaje, {SnackBarAction? accion}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensaje), action: accion));
+  }
+
+  /// Consulta el RNC en la DGII. Si el nombre está vacío lo completa; si ya
+  /// hay uno distinto, ofrece usar el de la DGII sin sobrescribir.
+  Future<void> _consultarRnc() async {
+    final texto = _rncCtrl.text.trim();
+    final error = texto.isEmpty
+        ? 'Escribe el RNC o la cédula para consultarlo.'
+        : validarRnc(texto);
+    if (error != null) {
+      _avisar(error);
+      return;
+    }
+
+    setState(() => _consultando = true);
+    try {
+      final c = await ref.read(clienteRepositoryProvider).consultarRnc(texto);
+      if (!mounted) return;
+
+      final inactivo = c.estado != null && c.estado!.toUpperCase() != 'ACTIVO';
+      final aviso = inactivo ? ' Estado en la DGII: ${c.estado}.' : '';
+
+      if (_nombreCtrl.text.trim().isEmpty) {
+        _nombreCtrl.text = c.nombre;
+        _avisar('Datos completados desde la DGII.$aviso');
+      } else if (_nombreCtrl.text.trim() != c.nombre) {
+        _avisar(
+          'La DGII lo registra como "${c.nombre}".$aviso',
+          accion: SnackBarAction(
+            label: 'Usar nombre',
+            onPressed: () => _nombreCtrl.text = c.nombre,
+          ),
+        );
+      } else {
+        _avisar('El nombre coincide con la DGII.$aviso');
+      }
+    } on ApiException catch (e) {
+      _avisar(
+        e.statusCode == 404
+            ? 'No se encontró ese RNC en la DGII. Revisa el número.'
+            : e.message,
+      );
+    } finally {
+      if (mounted) setState(() => _consultando = false);
+    }
   }
 
   Future<void> _guardar() async {
@@ -102,7 +176,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
         title: Text(_esEdicion ? 'Editar cliente' : 'Nuevo cliente'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Form(
           key: _formKey,
           child: Column(
@@ -111,35 +185,58 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
               AppTextField(
                 controller: _nombreCtrl,
                 label: 'Nombre completo',
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
                 validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'El nombre es obligatorio.'
+                    ? 'Escribe el nombre o la razón social.'
                     : null,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               AppTextField(
                 controller: _rncCtrl,
-                label: 'RNC / Cédula',
+                label: 'RNC o cédula (opcional)',
                 keyboardType: TextInputType.number,
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'El RNC o cédula es obligatorio.'
-                    : null,
+                textInputAction: TextInputAction.next,
+                validator: validarRnc,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: (_consultando || _guardando)
+                      ? null
+                      : _consultarRnc,
+                  icon: _consultando
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.travel_explore_rounded),
+                  label: const Text('Consultar en la DGII'),
+                ),
+              ),
+              const SizedBox(height: 16),
               AppTextField(
                 controller: _correoCtrl,
                 label: 'Correo (opcional)',
                 keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: validarCorreo,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               AppTextField(
                 controller: _telefonoCtrl,
                 label: 'Teléfono (opcional)',
                 keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               AppTextField(
                 controller: _direccionCtrl,
                 label: 'Dirección (opcional)',
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: 24),
               PrimaryButton(

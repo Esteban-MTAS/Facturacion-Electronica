@@ -10,14 +10,31 @@ class ClienteModel extends Cliente {
     super.direccion,
   });
 
+  /// Construye el modelo desde el objeto `Cliente` del contrato OpenAPI
+  /// (`id`, `rnc`, `nombre`, `telefono`, `correo`, `direccion`...).
+  ///
+  /// Lanza [FormatException] si falta `id` o `nombre`; el datasource la
+  /// convierte en `INVALID_RESPONSE`.
   factory ClienteModel.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final nombre = json['nombre'];
+    if (id == null || nombre is! String) {
+      throw const FormatException('Cliente sin id o nombre.');
+    }
+
     return ClienteModel(
-      id: json['id'].toString(),
-      nombre: json['nombre'] as String,
-      rncCedula: (json['rnc_cedula'] ?? json['rnc'] ?? '').toString(),
-      correo: json['correo'] as String?,
-      telefono: json['telefono'] as String?,
-      direccion: json['direccion'] as String?,
+      id: id.toString(),
+      nombre: nombre,
+      rncCedula: (json['rnc'] ?? '').toString(),
+      correo: _opcional(json['correo']),
+      telefono: _opcional(json['telefono']),
+      direccion: _opcional(json['direccion']),
     );
+  }
+
+  static String? _opcional(Object? value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
   }
 }
