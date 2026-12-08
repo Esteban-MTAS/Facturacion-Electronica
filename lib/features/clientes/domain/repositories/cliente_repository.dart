@@ -1,7 +1,8 @@
 import '../entities/cliente.dart';
+import '../entities/contribuyente.dart';
 
 abstract interface class ClienteRepository {
-  Future<List<Cliente>> obtenerClientes();
+  Future<List<Cliente>> obtenerClientes({String? busqueda});
 
   Future<Cliente> crearCliente({
     required String nombre,
@@ -21,4 +22,7 @@ abstract interface class ClienteRepository {
   });
 
   Future<void> eliminarCliente(String id);
+
+  /// Consulta en línea un RNC o cédula en la DGII.
+  Future<Contribuyente> consultarRnc(String rnc);
 }

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/errors/api_error_handler.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../domain/entities/cliente.dart';
+import '../../domain/entities/contribuyente.dart';
 import '../../domain/repositories/cliente_repository.dart';
 import '../datasources/cliente_remote_data_source.dart';
 import '../models/cliente_request.dart';
@@ -12,9 +13,9 @@ class ClienteRepositoryImpl implements ClienteRepository {
   ClienteRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<List<Cliente>> obtenerClientes() async {
+  Future<List<Cliente>> obtenerClientes({String? busqueda}) async {
     try {
-      return await _remoteDataSource.fetchClientes();
+      return await _remoteDataSource.fetchClientes(busqueda: busqueda);
     } on DioException catch (error) {
       throw _mapError(error);
     }
@@ -72,6 +73,15 @@ class ClienteRepositoryImpl implements ClienteRepository {
   Future<void> eliminarCliente(String id) async {
     try {
       await _remoteDataSource.deleteCliente(id);
+    } on DioException catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  @override
+  Future<Contribuyente> consultarRnc(String rnc) async {
+    try {
+      return await _remoteDataSource.fetchContribuyente(rnc.trim());
     } on DioException catch (error) {
       throw _mapError(error);
     }
