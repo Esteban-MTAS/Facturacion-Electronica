@@ -1,8 +1,9 @@
-// FAC-002: pruebas de widget de la comprobación de ubicación con la
-// aplicación completa.
+// FAC-002: pruebas de widget de la ubicación con la aplicación completa,
+// dentro del formulario de factura (FAC-001).
 //
-// GPS simulado (FakeLocationService): ninguna lectura real. La lectura real
-// se prueba en el emulador o el teléfono (docs/LOCATION_MODULE.md).
+// GPS simulado (FakeLocationService) y API simulada (InvoiceTestDoubles):
+// ninguna lectura ni llamada real. La lectura real se prueba en el emulador
+// o el teléfono (docs/LOCATION_MODULE.md).
 
 import 'dart:async';
 
@@ -10,10 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:facturacion_electronica/features/location/domain/location_failure.dart';
-import 'package:facturacion_electronica/features/location/presentation/screens/location_check_screen.dart';
+import 'package:facturacion_electronica/features/invoices/presentation/screens/invoice_form_screen.dart';
 import 'package:facturacion_electronica/shared/navigation/main_shell.dart';
 
 import '../support/app_test_harness.dart';
+import '../support/invoice_test_doubles.dart';
 import '../support/location_test_doubles.dart';
 
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
@@ -26,8 +28,8 @@ Future<void> _tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Inicia sesión (repositorio simulado) y abre la comprobación desde la
-/// pestaña Facturas.
+/// Inicia sesión (repositorio simulado) y abre «Nueva factura» desde la
+/// pestaña Facturas: el formulario pide la ubicación al abrirse.
 Future<(AppTestHarness, LocationTestDoubles)> _openCheck(
   WidgetTester tester, {
   List<Object>? results,
@@ -36,7 +38,9 @@ Future<(AppTestHarness, LocationTestDoubles)> _openCheck(
   final location = LocationTestDoubles(results: results);
   setup?.call(location);
 
-  final app = AppTestHarness(extraOverrides: location.overrides);
+  final app = AppTestHarness(
+    extraOverrides: [...InvoiceTestDoubles().overrides, ...location.overrides],
+  );
   await app.pumpApp(tester);
 
   await tester.enterText(_field('Correo'), 'prueba@example.com');
@@ -45,14 +49,16 @@ Future<(AppTestHarness, LocationTestDoubles)> _openCheck(
   expect(find.byType(MainShell), findsOneWidget);
 
   await _tapText(tester, 'Facturas');
-  await _tapText(tester, 'Comprobar ubicación (GPS)');
-  expect(find.byType(LocationCheckScreen), findsOneWidget);
+  await _tapText(tester, 'Nueva factura');
+  expect(find.byType(InvoiceFormScreen), findsOneWidget);
 
   return (app, location);
 }
 
 void main() {
-  testWidgets('Desde Facturas: pide la ubicación y la muestra', (tester) async {
+  testWidgets('El formulario de factura pide la ubicación y la muestra', (
+    tester,
+  ) async {
     final (app, location) = await _openCheck(tester);
 
     expect(location.service.calls, 1);
@@ -189,10 +195,10 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.byType(LocationCheckScreen), findsNothing);
+    expect(find.byType(InvoiceFormScreen), findsNothing);
 
     // El estado se libera al salir (autoDispose): no queda la ubicación.
-    await _tapText(tester, 'Comprobar ubicación (GPS)');
+    await _tapText(tester, 'Nueva factura');
     expect(location.service.calls, 2);
 
     await app.dispose(tester);
@@ -206,7 +212,9 @@ Future<(AppTestHarness, LocationTestDoubles)> _openCheckPending(
 ) async {
   final location = LocationTestDoubles()..service.gate = gate;
 
-  final app = AppTestHarness(extraOverrides: location.overrides);
+  final app = AppTestHarness(
+    extraOverrides: [...InvoiceTestDoubles().overrides, ...location.overrides],
+  );
   await app.pumpApp(tester);
 
   await tester.enterText(_field('Correo'), 'prueba@example.com');
@@ -214,10 +222,13 @@ Future<(AppTestHarness, LocationTestDoubles)> _openCheckPending(
   await _tapText(tester, 'Entrar');
   await _tapText(tester, 'Facturas');
 
-  await tester.tap(find.text('Comprobar ubicación (GPS)'));
+  await tester.tap(find.text('Nueva factura'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
-  expect(find.byType(LocationCheckScreen), findsOneWidget);
+  expect(find.byType(InvoiceFormScreen), findsOneWidget);
+  // El formulario aparece al cargar los catálogos y pide la ubicación en el
+  // fotograma siguiente.
+  await tester.pump();
 
   return (app, location);
 }
