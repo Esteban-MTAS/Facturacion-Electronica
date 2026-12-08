@@ -1,17 +1,27 @@
 # Estado del proyecto — FACTURACION-ITLA
 
-Última actualización: 8 de diciembre de 2026 (REL-001: APK firmada con clave propia y publicada en Google Drive).
+Última actualización: 8 de diciembre de 2026 (QA-001, EXT-001 y guías de defensa; REL-001 fusionado con el PR #19).
 
 ## Tarea actual
 
-**REL-001 — APK final y descarga** (detalle en `docs/RELEASE.md`):
+**QA-001, EXT-001 y preparación de la defensa** (encargo de Esteban del 8 de diciembre). Rama propuesta: `feature/qa-001-revision`.
+
+- **QA-001** (`docs/QA_REPORT.md`): `dart format`, `flutter analyze` y `flutter test` limpios (451 aprobadas, 5 omitidas); matriz de los 8 módulos con evidencias; revisión de seguridad.
+  - Corregido QA-S1: la app solo abre enlaces `https`, `mailto` y `whatsapp` (`isAllowedExternalUrl` en `lib/shared/media/device_services.dart`, con prueba).
+  - Se elimina el archivo suelto `t --reporter expanded` (QA-R3).
+  - **Para Esteban antes de la entrega:** el repositorio es privado (QA-R1) y la rama por defecto `main` está muy atrasada respecto a `develop` (QA-R2).
+  - Falta el recorrido de evidencia en el teléfono físico (§5 del informe), que deja en la bitácora las llamadas que escriben datos, y revisar la bitácora.
+- **EXT-001** (`docs/EXTRAS.md`): ya hechos modo oscuro, visor de PDF y productos vs. servicios. Se recomienda añadir solo «Mi empresa» (arregla el logo de relleno del PDF, QA-R4) y «Tasas de cambio». Decisión pendiente de Esteban.
+- **Defensa (ENT-001/ENT-003):** guías en PDF para cada integrante en `docs/defensa/` (reparto del video, guion, cómo funciona la app, dónde está el código, problemas y preguntas probables). Se generan con `docs/defensa/build_guias.py` (HTML) e impresión a PDF con Chrome sin cabeceras; no contienen secretos.
+
+**REL-001 — APK final y descarga** (fusionado con el PR #19) (detalle en `docs/RELEASE.md`):
 
 - `android/app/build.gradle.kts` firma la release con la clave propia si existe `android/key.properties` (no se versiona); si no existe, usa la de depuración.
 - APK universal `Facturacion-ITLA-1.0.0.apk`, compilada el 8 de diciembre a las 13:36 con `--dart-define-from-file=.env`: versión 1.0.0 (1), 60 408 358 bytes, SHA-1 `8d2a7c4fe6915b409e6a2303d8a9f6a07101fc5a`.
 - Comprobado: firma v2 con el certificado propio (no `CN=Android Debug`), matrícula presente en las tres ABI, sin JWT, `Bearer` ni valores ficticios de las pruebas.
 - Enlace público (Google Drive, «Cualquier persona con el enlace»): https://drive.google.com/file/d/1d-ijrwYoJFeNC6PCX9mch1nB-yr0LRv5/view?usp=sharing
   - Probado sin sesión: la página abre y la descarga sirve el mismo archivo (mismo tamaño). Drive avisa de que no puede analizarlo en busca de virus; «Descargar de todos modos» lo baja.
-- Falta para completar la tarjeta: instalarla en un teléfono **distinto** al de desarrollo y probarla (desinstalar antes cualquier versión anterior, porque cambió la firma). La tarjeta sigue en Por hacer.
+- Falta para completar la tarjeta: instalarla en un teléfono **distinto** al de desarrollo y probarla (desinstalar antes cualquier versión anterior, porque cambió la firma). Esteban pasó la tarjeta a «En pruebas».
 
 **Anterior — terminar la aplicación** (encargo de Esteban del 8 de diciembre, que incluye las tarjetas de Charleny). Implementado en el commit `61755c0` y fusionado en `develop` con el **PR #16**. El PR se fusionó solo con ese commit. Los tres commits siguientes de la misma rama entraron con el **PR #17**, ya fusionado: `463c871` (ajustes del recorrido), `cd49607` (icono y rediseño) y `9cc57d5` (tablero).
 
@@ -66,7 +76,8 @@
 | Lista | Tarjetas |
 |---|---|
 | Completado (27) | REQ-001, DEV-001, DEV-002, DEV-003, GIT-001, ADM-001, ARC-001, API-001, AUTH-001, AUTH-002, AUTH-003, UI-001, UI-002, COM-001, COM-002, COM-003, FAC-001, FAC-002, FAC-003, CLI-001, PRO-001, HIS-001, HIS-002, HIS-003, PER-001, ADJ-001, DASH-001 |
-| Por hacer | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), ENT-002 (Charleny), REL-001 (Esteban) |
+| En pruebas | REL-001 (Esteban) |
+| Por hacer | QA-001, ENT-001, ENT-003, EXT-001 (Ambos), ENT-002 (Charleny) |
 
 - Por encargo de Esteban, Claude pasó FAC-003, DASH-001 y UI-002 a Completado después de los PR #16 y #17.
 - Como Charleny no estaba disponible, la revisión de código del PR #17 la hizo Claude. No hay revisión cruzada de Charleny.
@@ -76,20 +87,13 @@ Dependencias de la cola de Esteban: FAC-001 parte 2 ← CLI-001 y PRO-001 (Charl
 
 ## Siguientes actividades (en orden)
 
-1. **Revisar el rediseño** en el teléfono, en modo claro y oscuro (APK release universal de las 11:45, SHA-1 `cc10938c…`, con el icono y el rediseño). Esteban puede mandar más referencias.
-2. **Las entregas** (QA-001, REL-001 y ENT-001/002/003): todo el código ya está en `develop`.
-3. **Prueba en teléfono físico** con la APK release: GPS, cámara (perfil y adjuntos), mapa, PDF, WhatsApp y correo.
-4. **Entregables que no son código**:
-   - Pantalla nativa de arranque a juego con el icono (opcional; hoy es la blanca de Flutter).
-   - Video de demostración.
-   - Documento PDF con los QR.
-   - ~~Enlace de descarga de la APK~~: publicado (REL-001); falta la prueba en otro teléfono.
-   - Registro en el foro.
-5. **Evidencia** en «Llamadas al API» del portal.
-6. **Revisiones cruzadas** de Charleny: AUTH-003 (PR #8), COM-002 (PR #10), FAC-002 (PR #12), FAC-001 (PR #13) y esta entrega.
-7. Avisar a Charleny de que sus tarjetas quedaron implementadas y de que el diseño cambió, para evitar trabajo duplicado.
-8. **Retirar el archivo basura `t --reporter expanded`** de la raíz (Esteban, `git rm`).
-9. **Cambiar la rama por defecto del repositorio a `develop`** en GitHub.
+1. **Decidir EXT-001** (Mi empresa y Tasas, solo Mi empresa o ninguno) y, si se hace, implementarlo antes de grabar.
+2. **Recorrido de evidencia en un teléfono distinto** con la APK de Drive (`docs/QA_REPORT.md` §5): cierra REL-001 y deja todas las llamadas en la bitácora. Escribe datos y emite una factura: lo autoriza Esteban.
+3. **Revisar la bitácora** en «Llamadas al API» del portal.
+4. **Repositorio para la entrega:** hacerlo accesible al profesor y fusionar `develop` en `main` (QA-R1 y QA-R2).
+5. **Ensayar con las guías** de `docs/defensa/` y **grabar el video** (ENT-001).
+6. **PDF de entrega con los tres QR** (ENT-002, Charleny; Esteban se encarga de la entrega final) y **defensa** (ENT-003).
+7. **Revisión cruzada** de Charleny: `docs/QA_REPORT.md` y su guía de defensa.
 
 ## Dependencias y bloqueos
 

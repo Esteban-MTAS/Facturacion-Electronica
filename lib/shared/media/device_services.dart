@@ -49,10 +49,24 @@ abstract interface class UrlOpener {
   Future<bool> open(String url);
 }
 
+/// Esquemas que la app abre fuera: web segura, correo y WhatsApp. Los enlaces
+/// llegan de la API (noticias, compartir, DGII); cualquier otro esquema
+/// (`intent:`, `file:`, `content:`, `http:`…) se rechaza (QA-001).
+const allowedExternalSchemes = {'https', 'mailto', 'whatsapp'};
+
+/// `true` si [url] se puede abrir en otra aplicación.
+bool isAllowedExternalUrl(String url) {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null) return false;
+  if (!allowedExternalSchemes.contains(uri.scheme.toLowerCase())) return false;
+  return uri.scheme.toLowerCase() != 'https' || uri.host.isNotEmpty;
+}
+
 class DeviceUrlOpener implements UrlOpener {
   @override
   Future<bool> open(String url) async {
-    final uri = Uri.tryParse(url);
+    if (!isAllowedExternalUrl(url)) return false;
+    final uri = Uri.tryParse(url.trim());
     if (uri == null) return false;
     try {
       return await launcher.launchUrl(

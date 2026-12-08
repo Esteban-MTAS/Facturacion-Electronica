@@ -24,7 +24,8 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | CLI-001 | Charleny; corrección de Esteban (con Claude) | Clientes: lista con búsqueda, alta, edición, eliminación y consulta de RNC en la DGII | PR #14 (`bfb9c36`, módulo parcial de Charleny) y PR #15 (`55b34f7`: contrato `rnc`, rutas, búsqueda, consulta de RNC y pruebas) → `develop` (`e325585`) |
 | FAC-003 | Esteban (con Claude) | Emisión con ubicación y `uid`, resultado y consulta del estado DGII | Rama `feature/fac-003-emission`, PR pendiente. `docs/INVOICE_ISSUE.md` |
 | PRO-001, FAC-001 (parte 2), HIS-001/002/003, ADJ-001, DASH-001, COM-001, COM-003, PER-001 | Esteban (con Claude), con autorización para las tarjetas de Charleny | Aplicación completa: productos, catálogos en la factura, «Mis facturas» con PDF, compartir, mapa y verificación, adjuntos, dashboard, noticias, foro y perfil con foto | Rama `feature/fac-003-emission`, PR pendiente. `docs/APP_MODULES.md` |
-| REL-001 | Esteban (con Claude) | APK release 1.0.0 firmada con clave propia y publicada en Google Drive; falta la prueba en otro teléfono | `docs/RELEASE.md` |
+| REL-001 | Esteban (con Claude) | APK release 1.0.0 firmada con clave propia y publicada en Google Drive; falta la prueba en otro teléfono | PR #19 → `develop` (`8c73855`), `docs/RELEASE.md` |
+| QA-001, EXT-001, defensa | Esteban (con Claude) | Informe de QA y seguridad, evaluación de extras y guías de defensa de cada integrante | `docs/QA_REPORT.md`, `docs/EXTRAS.md`, `docs/defensa/` |
 
 ## Decisiones técnicas
 
@@ -178,6 +179,14 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - `build.gradle.kts` lee `android/key.properties` si existe; si no, firma con la clave de depuración, así cualquiera del equipo puede compilar sin el keystore. El keystore y `key.properties` quedan fuera del repositorio.
 - Se publica la APK universal (unos 58 MB) para que instale en cualquier teléfono con Android 7 o superior.
 - El enlace se comprobó sin sesión: la página de Drive y la descarga directa sirven el mismo archivo.
+
+### QA-001, EXT-001 y defensa (8 de diciembre de 2026)
+
+- La rúbrica otorga cada módulo solo si sus llamadas aparecen en la bitácora: las acciones que escriben (CRUD, compartir, adjuntos, foto, foro) hay que hacerlas una vez desde la APK, no basta con las pruebas automáticas.
+- Seguridad: los enlaces que llegan de la API se abren solo si son `https`, `mailto` o `whatsapp`.
+- Extras: no suben la nota de 20, compensan puntos perdidos. Se recomiendan solo Mi empresa (arregla el logo de relleno del PDF) y Tasas (solo lectura).
+- Las guías de defensa atribuyen a cada integrante lo que muestra el historial de Git: Charleny, UI-001 y CLI-001; Esteban, el resto con Claude. Los módulos de Charleny que hizo Esteban se presentan como de Esteban.
+- Antes de la entrega: el repositorio es privado y `main` (rama por defecto) está atrasada respecto a `develop`.
 
 ## Lecciones
 
