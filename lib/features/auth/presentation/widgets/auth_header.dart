@@ -13,11 +13,7 @@ class AuthHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(28, 72, 28, 40),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.navy, AppColors.navyDark],
-        ),
+        gradient: AppColors.primaryGradient,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(36),
           bottomRight: Radius.circular(36),
@@ -30,8 +26,9 @@ class AuthHeader extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppColors.green,
+              color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
             ),
             child: const Icon(
               Icons.receipt_long_rounded,
@@ -53,7 +50,7 @@ class AuthHeader extends StatelessWidget {
           Text(
             subtitulo,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
+              color: Colors.white.withValues(alpha: 0.85),
               fontSize: 15,
             ),
           ),

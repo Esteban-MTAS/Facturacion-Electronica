@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/widgets/soft_ui.dart';
 import '../../application/location_controller.dart';
 import '../../domain/entities/geo_location.dart';
 import '../../domain/location_failure.dart';
@@ -51,7 +52,7 @@ class _LocationStatusCardState extends ConsumerState<LocationStatusCard> {
     final state = ref.watch(locationControllerProvider);
     final theme = Theme.of(context);
 
-    return Card(
+    return SoftCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),

@@ -25,36 +25,41 @@ class SplashScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.navy,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(28),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const _BrandMark(),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Facturación Electrónica',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
+        body: DecoratedBox(
+          decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(28),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _BrandMark(),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Facturación Electrónica',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          height: 1.1,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 36),
-                    if (showRetry)
-                      _RetryPanel(
-                        message: _retryMessage(state.message, state.retryAfter),
-                      )
-                    else
-                      const _Loading(),
-                  ],
+                      const SizedBox(height: 36),
+                      if (showRetry)
+                        _RetryPanel(
+                          message: _retryMessage(
+                            state.message,
+                            state.retryAfter,
+                          ),
+                        )
+                      else
+                        const _Loading(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -80,12 +85,14 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cuadro translúcido sobre el degradado, como los botones en relieve.
     return Container(
       width: 72,
       height: 72,
       decoration: BoxDecoration(
-        color: AppColors.green,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
       ),
       child: const Icon(
         Icons.receipt_long_rounded,
@@ -111,7 +118,7 @@ class _Loading extends StatelessWidget {
             height: 28,
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              color: AppColors.green,
+              color: Colors.white,
             ),
           ),
           const SizedBox(height: 16),

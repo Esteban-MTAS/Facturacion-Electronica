@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/app_theme.dart';
 import 'auth_header.dart';
 
 /// Estructura común de las pantallas de autenticación de UI-001: cabecera
@@ -27,7 +28,7 @@ class AuthFormLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final p = AppPalette.of(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -48,15 +49,14 @@ class AuthFormLayout extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: colorScheme.surface,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 24,
-                              offset: const Offset(0, 12),
-                            ),
-                          ],
+                          gradient: p.surfaceGradient,
+                          borderRadius: BorderRadius.circular(26),
+                          border: p.isDark
+                              ? Border.all(
+                                  color: Colors.white.withValues(alpha: 0.05),
+                                )
+                              : null,
+                          boxShadow: p.raised(),
                         ),
                         child: child,
                       ),

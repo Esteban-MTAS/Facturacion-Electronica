@@ -1,7 +1,0 @@
-* [32mmain                                          [m 182b4bb [[34morigin/main[m: behind 7] Primer commit de configuracion del entorno de trabajo
-  [31mremotes/origin/HEAD                           [m -> origin/main
-  [31mremotes/origin/develop                        [m 547b9a5 Merge pull request #4 from Esteban-MTAS/main
-  [31mremotes/origin/feature/api-001-http-client    [m b8f8f3b feat(api): implement centralized HTTP client and API contracts
-  [31mremotes/origin/feature/arc-001-architecture   [m 2458b6e feat(architecture): implement modular Flutter architecture
-  [31mremotes/origin/feature/auth-001-register-login[m dae574f feat(auth): implement user registration and login
-  [31mremotes/origin/main                           [m 8658aaf Merge pull request #3 from Esteban-MTAS/feature/auth-001-register-login

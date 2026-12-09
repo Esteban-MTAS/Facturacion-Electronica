@@ -1,7 +1,8 @@
 // FAC-002: ubicación real en un dispositivo o emulador Android.
 //
 // - El servicio de ubicación es el REAL (`geolocator`).
-// - La autenticación usa dobles: no se llama a la API.
+// - La autenticación y la API de facturas usan dobles: no se llama a la API.
+// - La ubicación se pide al abrir «Nueva factura» (FAC-001).
 // - El escenario lo prepara quien ejecuta la prueba (ver
 //   docs/LOCATION_MODULE.md):
 //
@@ -26,10 +27,12 @@ import 'package:facturacion_electronica/features/auth/application/auth_providers
 import 'package:facturacion_electronica/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:facturacion_electronica/features/location/application/location_controller.dart';
 import 'package:facturacion_electronica/features/location/domain/location_failure.dart';
-import 'package:facturacion_electronica/features/location/presentation/screens/location_check_screen.dart';
+import 'package:facturacion_electronica/features/location/presentation/widgets/location_status_card.dart';
+import 'package:facturacion_electronica/features/invoices/presentation/screens/invoice_form_screen.dart';
 import 'package:facturacion_electronica/shared/navigation/main_shell.dart';
 
 import '../test/support/app_test_harness.dart';
+import '../test/support/invoice_test_doubles.dart';
 
 const _scenario = String.fromEnvironment('LOCATION_SCENARIO');
 
@@ -62,6 +65,7 @@ void main() {
   Future<void> pumpUntil(
     WidgetTester tester,
     bool Function() condition, {
+    required ProviderContainer container,
     Duration timeout = const Duration(seconds: 50),
   }) async {
     final end = DateTime.now().add(timeout);
@@ -71,7 +75,21 @@ void main() {
       if (condition()) return;
     }
 
-    fail('Tiempo agotado esperando la ubicación');
+    // Sin coordenadas: solo el estado y el error.
+    final state = container.read(locationControllerProvider);
+    debugPrint('[EVIDENCIA] tiempo-agotado');
+    await tester.pump(const Duration(seconds: 3));
+    fail(
+      'Tiempo agotado esperando la ubicación '
+      '(estado: ${state.status.name}, error: ${state.failure?.name})',
+    );
+  }
+
+  /// La tarjeta de ubicación está al final del formulario: se desplaza
+  /// hasta ella para la captura.
+  Future<void> showCard(WidgetTester tester) async {
+    await tester.ensureVisible(find.byType(LocationStatusCard));
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> hold(WidgetTester tester, String marker) async {
@@ -92,6 +110,7 @@ void main() {
         authLogoutRemoteDataSourceProvider.overrideWithValue(
           FakeLogoutRemote(),
         ),
+        ...InvoiceTestDoubles().overrides,
       ],
     );
     addTearDown(container.dispose);
@@ -118,10 +137,10 @@ void main() {
 
     await tester.tap(find.text('Facturas'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Comprobar ubicación (GPS)'));
+    await tester.tap(find.text('Nueva factura'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(LocationCheckScreen), findsOneWidget);
+    expect(find.byType(InvoiceFormScreen), findsOneWidget);
 
     return container;
   }
@@ -136,6 +155,7 @@ void main() {
       () =>
           state().status == LocationStatus.ready ||
           state().status == LocationStatus.failure,
+      container: container,
     );
 
     expect(state().failure, isNull, reason: '${state().failure}');
@@ -152,6 +172,7 @@ void main() {
     }
 
     expect(find.byKey(const Key('location-ready')), findsOneWidget);
+    await showCard(tester);
     await hold(tester, 'ubicacion');
   }, skip: _scenario != 'granted');
 
@@ -165,6 +186,7 @@ void main() {
       () =>
           container.read(locationControllerProvider).status ==
           LocationStatus.failure,
+      container: container,
     );
 
     expect(
@@ -173,6 +195,7 @@ void main() {
     );
     expect(find.text(LocationFailure.serviceDisabled.message), findsOneWidget);
     expect(find.text('Activar ubicación'), findsOneWidget);
+    await showCard(tester);
     await hold(tester, 'desactivada');
   }, skip: _scenario != 'disabled');
 }

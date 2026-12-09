@@ -100,6 +100,19 @@ El inventario ampliado de rutas se encuentra en api_endpoints.dart. La especific
 
 - El contrato no fija rango ni precisión. La app solo envía lecturas reales del GPS (`docs/LOCATION_MODULE.md`).
 
+### Formulario de factura (FAC-001)
+
+| Endpoint | Auth | Uso |
+|---|---|---|
+| GET /catalogos | Matrícula o token | Tipos 31/32, tipos y formas de pago, tasas de ITBIS y bien/servicio. Una solicitud mientras la app está abierta |
+| POST /facturas/calcular | Matrícula o token | Comprobación de los totales tras cada cambio (espera de 800 ms). No llega a la DGII ni consume NCF |
+
+- Se envían con `ApiAuthMode.matriculaOrSession`: con sesión va el token.
+- `descuento` es un monto de la línea, no un porcentaje. El subtotal de la línea se redondea al centavo y el ITBIS se calcula sobre ese subtotal redondeado (comprobado con la API el 7 de diciembre de 2026).
+- `calcular` responde 200 con `valida_para_emitir: false` y `avisos` cuando falta el cliente (31, o 32 desde RD$250,000), y **422** con `error` para cantidades ≤ 0 o descuentos mayores que el monto.
+- Los códigos de los catálogos llegan como texto o número según la lista (las provincias mezclan ambos).
+- Detalle y casos reales en `docs/INVOICE_FORM.md`.
+
 ## 6. Configuración HTTP
 
 - Tiempo de conexión: 15 segundos.

@@ -19,7 +19,13 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 | Integración UI-001 + AUTH-002 / DEV-003 | Esteban (con Claude) | Router protegido, restauración, logout, cambio obligatorio, ajustes visuales y APK de depuración | PR #7 → `develop` (`9ce0e91`), `docs/UI_INTEGRATION.md`, `docs/ANDROID_SETUP.md` |
 | AUTH-003 | Esteban (con Claude) | Recuperación con clave temporal, cambio obligatorio y voluntario | PR #8 → `develop` (`071f44e`), `docs/PASSWORD_MANAGEMENT.md`. Revisión cruzada de Charleny sin evidencia todavía |
 | COM-002 | Esteban (con Claude) | Catálogo de videos con miniaturas y reproducción de YouTube | Commit `20d70f4`. PR #9 (enviado por error a `main`) corregido con el PR #10 → `develop` (`c5da124`), ambos del 7 de diciembre. `docs/VIDEO_MODULE.md` |
-| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Rama `feature/fac-002-gps` (sin commit), `docs/LOCATION_MODULE.md` |
+| FAC-002 | Esteban (con Claude) | Ubicación GPS real: permiso, lectura, errores y bloqueo sin ubicación | Commit `5f9a814`. PR #11 (enviado por error a `main`) corregido con el PR #12 → `develop` (`470f276`), ambos del 7 de diciembre. `docs/LOCATION_MODULE.md` |
+| FAC-001 (parte 1) | Esteban (con Claude) | Formulario 31/32 con cliente y productos escritos a mano, cálculo exacto, comprobación con `POST /facturas/calcular` y catálogos | Commit `3e6bd73`; fusión de `develop` con conflictos resueltos en `app_router` y `main_shell` (`141d2fa`). PR #13 → `develop` (`29a7a9a`). `docs/INVOICE_FORM.md` |
+| CLI-001 | Charleny; corrección de Esteban (con Claude) | Clientes: lista con búsqueda, alta, edición, eliminación y consulta de RNC en la DGII | PR #14 (`bfb9c36`, módulo parcial de Charleny) y PR #15 (`55b34f7`: contrato `rnc`, rutas, búsqueda, consulta de RNC y pruebas) → `develop` (`e325585`) |
+| FAC-003 | Esteban (con Claude) | Emisión con ubicación y `uid`, resultado y consulta del estado DGII | Rama `feature/fac-003-emission`, PR pendiente. `docs/INVOICE_ISSUE.md` |
+| PRO-001, FAC-001 (parte 2), HIS-001/002/003, ADJ-001, DASH-001, COM-001, COM-003, PER-001 | Esteban (con Claude), con autorización para las tarjetas de Charleny | Aplicación completa: productos, catálogos en la factura, «Mis facturas» con PDF, compartir, mapa y verificación, adjuntos, dashboard, noticias, foro y perfil con foto | Rama `feature/fac-003-emission`, PR pendiente. `docs/APP_MODULES.md` |
+| REL-001 | Esteban (con Claude) | APK release 1.0.0 firmada con clave propia y publicada en Google Drive; falta la prueba en otro teléfono | PR #19 → `develop` (`8c73855`), `docs/RELEASE.md` |
+| QA-001, EXT-001, defensa | Esteban (con Claude) | Informe de QA y seguridad, evaluación de extras y guías de defensa de cada integrante | `docs/QA_REPORT.md`, `docs/EXTRAS.md`, `docs/defensa/` |
 
 ## Decisiones técnicas
 
@@ -113,9 +119,80 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - **Acceso provisional** desde el marcador de la pestaña Facturas hasta FAC-001.
 - **Tablero (consulta del 7 de diciembre):** FAC-001 depende de CLI-001 y PRO-001 (Charleny); FAC-002 de DEV-003 y FAC-001; FAC-003 de FAC-001 y FAC-002; DASH-001 de API-001 y FAC-003. Por eso FAC-002 se entrega como módulo independiente.
 
+### FAC-001, parte 1 (7 de diciembre de 2026)
+
+- **Alcance:** Trello pone FAC-001 detrás de CLI-001 y PRO-001 (Charleny), pero el contrato permite escribir el cliente (`rnc_receptor`, `razon_social_receptor`) y los productos (`descripcion` + `precio_unitario`). La parte 1 se hace así; la selección de los catálogos (`cliente_id`, `producto_id`) queda para la parte 2. No se tocó `clients` ni `products`.
+- **Reglas comprobadas con 9 llamadas reales** (`GET /catalogos` y 8 `POST /facturas/calcular`, ninguna emisión):
+  - `descuento` es un monto de la línea.
+  - El subtotal de la línea se redondea al centavo y el ITBIS sale del subtotal ya redondeado.
+  - `calcular` no valida la razón social de la 31; avisa si falta el RNC (31, o 32 desde RD$250,000).
+  - 422 para cantidad ≤ 0 o descuento mayor que el monto.
+- **Montos en enteros** (centavos y centésimas): el cálculo del teléfono coincide al centavo con la API.
+- **El teléfono calcula y la API confirma** tras 800 ms sin cambios. Las respuestas de un estado anterior se descartan. Sin reintentos automáticos. Si difieren, mandan los montos de la API.
+- **Catálogos de `GET /catalogos`**, como pide el mandato. Se cargan una vez por sesión de la app.
+- **La pantalla de comprobación de FAC-002 se eliminó:** la tarjeta de ubicación está en el formulario y las pruebas de ubicación entran por «Nueva factura».
+- **Para FAC-003:** `InvoiceRequest.issue(draft)` y `readyToIssue`.
+- **Evidencia:** 334 pruebas en el PC (58 nuevas), prueba real de `calcular` sin diferencias (total 180.28) y pruebas en el emulador (formulario y ubicación) con 7 capturas en `build/evidencias/fac-001/`. Los fallos del emulador se debieron a la sobrecarga de la PC, no al código (`docs/INVOICE_FORM.md` §9).
+
+### CLI-001 (7 de diciembre de 2026)
+
+- Charleny subió el módulo en `lib/features/clientes` (en español) con la rama general `feature/charleny-integracion` (PR #14). La carpeta `lib/features/clients` quedó vacía: falta decidir el renombre.
+- La auditoría encontró que el módulo enviaba `rnc_cedula` (el contrato usa `rnc`), exigía el RNC (es opcional), no buscaba ni paginaba (solo llegaban 20) y no tenía rutas ni pruebas. Corregido en el PR #15.
+- Consulta de RNC (`GET /rnc/{rnc}`, matrícula) desde el formulario: completa el nombre vacío; si ya hay otro, ofrece usar el de la DGII.
+
+### FAC-003 (7 de diciembre de 2026)
+
+- `uid` de idempotencia ligado al contenido de la factura: igual al reintentar la misma factura, nuevo si cambia.
+- Sin reintentos automáticos de la emisión; confirmación antes de emitir.
+- Estado DGII cada 3 s, máximo 40 consultas; se detiene ante un error o al salir de la pantalla.
+- Pruebas automáticas solo con dobles: una prueba real de emisión consumiría un NCF.
+- Prueba real autorizada (una de cada tipo, en el emulador): 32 `E320000002032` aceptada en la misma respuesta de emisión; 31 `E310000002013` enviada y aceptada en la primera consulta de `/estado`.
+
+### Aplicación completa (8 de diciembre de 2026)
+
+- Esteban autorizó terminar todo el proyecto, incluidas las tarjetas de Charleny.
+- Infraestructura común:
+  - `ApiResponse`, `guardApi` y `JsonRead` para los repositorios nuevos.
+  - `ImagePickerService` y `UrlOpener` detrás de providers, para probar sin cámara ni navegador.
+- `InvoiceHistoryRepository` va aparte de `InvoiceRepository`, para no romper los dobles de FAC-001 y FAC-003.
+- PDF:
+  - Se valida que empiece por `%PDF`; un error HTML no se muestra como documento.
+  - Se ve en la app con `pdfx`.
+- Mapa con `flutter_map` y OpenStreetMap: no hace falta clave de API.
+- Gráfico del dashboard hecho con widgets, sin librería de gráficos.
+- Compartir usa `horas: 72`.
+- Una línea del catálogo pierde el `producto_id` si se editan sus datos.
+- Dependencias nuevas fijadas: `image_picker 1.2.4`, `flutter_map 8.4.0`, `latlong2 0.10.1` y `pdfx 2.11.1`.
+- `AppTestHarness` trae por defecto los dobles de los módulos nuevos: las pantallas del shell ya no llegan a Dio en las pruebas.
+- Publicado en el commit `61755c0` y el PR #16. El recorrido en el emulador contra la API real (solo lectura) encontró tres fallos visuales, corregidos en la misma rama: campos invisibles sobre el fondo, la atribución del mapa bajo la barra de gestos y el «Aceptado» repetido en el detalle.
+
+### Icono y rediseño visual (8 de diciembre de 2026)
+
+- Esteban pidió un icono con las caras del equipo. Se rehicieron los recortes porque los primeros tenían colores y bordes poco profesionales. Eligió la variante «Claro»: las dos caras a color sobre un degradado radial claro, como icono adaptable de Android.
+- Rediseño con el estilo minimalista de una plantilla de Figma (solo el estilo): tarjetas y botones en relieve, degradado en la acción principal, iconos de color por sección y barra inferior propia.
+- La app sigue el modo claro u oscuro del teléfono (`ThemeMode.system`). Los colores salen de `AppPalette` y `AppSection`. Detalle en `docs/VISUAL_STYLE.md`.
+- `FieldsOnBackground` se eliminó: los campos del tema nuevo se ven igual sobre el fondo que dentro de una tarjeta.
+
+### REL-001 (8 de diciembre de 2026)
+
+- Decisiones de Esteban: clave de firma propia, mantener el paquete `com.example.facturacion_electronica` y publicar en Google Drive (el repositorio de GitHub es privado).
+- `build.gradle.kts` lee `android/key.properties` si existe; si no, firma con la clave de depuración, así cualquiera del equipo puede compilar sin el keystore. El keystore y `key.properties` quedan fuera del repositorio.
+- Se publica la APK universal (unos 58 MB) para que instale en cualquier teléfono con Android 7 o superior.
+- El enlace se comprobó sin sesión: la página de Drive y la descarga directa sirven el mismo archivo.
+
+### QA-001, EXT-001 y defensa (8 de diciembre de 2026)
+
+- La rúbrica otorga cada módulo solo si sus llamadas aparecen en la bitácora: las acciones que escriben (CRUD, compartir, adjuntos, foto, foro) hay que hacerlas una vez desde la APK, no basta con las pruebas automáticas.
+- Seguridad: los enlaces que llegan de la API se abren solo si son `https`, `mailto` o `whatsapp`.
+- Extras: no suben la nota de 20, compensan puntos perdidos. Esteban eligió Mi empresa (arregla el logo de relleno del PDF) y Tasas (solo lectura); ambos en Perfil → Herramientas.
+- `GET /tasas` real: base `DOP`, 11 monedas, `conversion` solo si se envía `monto`. El conversor deja la cuenta a la API y valida el monto en centésimas.
+- Riverpod 3 reintenta por defecto hasta 10 veces un provider que falla; se desactivó en toda la app con `ProviderScope(retry: noAutomaticRetry)` para no repetir llamadas sin que el usuario lo pida.
+- Las guías de defensa atribuyen a cada integrante lo que muestra el historial de Git: Charleny, UI-001 y CLI-001; Esteban, el resto con Claude. Los módulos de Charleny que hizo Esteban se presentan como de Esteban.
+- Antes de la entrega: el repositorio es privado y `main` (rama por defecto) está atrasada respecto a `develop`.
+
 ## Lecciones
 
-- Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3 y el #9. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`.
+- Verificar siempre la rama de destino de los PR (`develop`). GitHub propone `main` en el selector «base»: así entraron por error el #3, el #9 y el #11. Si ocurre, no revertir en `main`; abrir otro PR de la misma rama hacia `develop`. Para evitarlo: cambiar la rama por defecto del repositorio a `develop` o crear el PR con `gh pr create --base develop`.
 - El tablero de Trello es privado: hay que iniciar sesión en el navegador integrado para consultarlo.
 - La rama de trabajo se crea una vez; para volver a ella se usa `git checkout <rama>` sin `-b`.
 - En este equipo el emulador `Pixel_7_Pro` solo arranca con `-gpu swiftshader_indirect -no-snapshot-load` (unos 54 s); con la GPU automática se queda en `offline`.
@@ -129,3 +206,19 @@ Historial de tareas, decisiones técnicas y funcionalidades implementadas. No co
 - Desde Git Bash, `adb pull /sdcard/...` necesita `MSYS_NO_PATHCONV=1`; sin eso la ruta del dispositivo se convierte en una de Windows y no se guarda nada.
 - Python con `-I` ignora `PYTHONIOENCODING`: para texto con emojis hay que escribir en un archivo UTF-8, no en la consola.
 - Las pantallas con WebView no admiten `pumpAndSettle` en `integration_test`: avanzar fotogramas hasta que aparezca el elemento (`pumpUntil`).
+- Antes de usar el emulador, revisar la memoria de la PC: con casi toda comprometida, Gradle tardó 77 min, el sistema Android del emulador se cayó y aparecieron ANR que tapan las capturas. Arrancar el emulador con `-memory 2048` y repetir solo cuando se haya estabilizado. Revisar siempre las capturas: en un emulador lento pueden salir tarde o con un diálogo encima.
+- `fake_async` no es una dependencia directa: para probar temporizadores de un controlador se usa `testWidgets` y `tester.pump(duración)`, que avanza un reloj simulado. Hay que liberar el `ProviderContainer` dentro de la prueba para que no queden temporizadores pendientes.
+- Antes de implementar un cálculo de la API, comprobar con pocas llamadas reales cómo redondea y qué significa cada campo: el contrato no dice si `descuento` es monto o porcentaje.
+- Una rama creada antes de otra integración choca al fusionar: antes de abrir o fusionar un PR, comprobar los conflictos con `git merge-tree` (solo lectura) y fusionar `develop` en la rama si hace falta.
+- Antes de crear un PR, revisar si ya existe uno para la rama (`gh pr view`): FAC-001 ya tenía el #13.
+- Al manejar el emulador con `adb shell input`, no deslizar con el teclado abierto: el deslizamiento se convierte en escritura por gestos sobre el campo enfocado. Ocultar antes el teclado (`KEYCODE_BACK`) y revisar los campos en una captura antes de emitir.
+- Las pantallas cortas (Perfil, formularios) usan `SingleChildScrollView`: con `ListView`, los elementos fuera de la ventana de prueba (800×600) no se construyen y `find.text` no los encuentra.
+- En las pruebas de widget, después de `ensureVisible` hace falta un `pump()` antes de `tap`: si no, el toque usa la posición anterior al desplazamiento.
+- Un campo rellenado con el color de fondo desaparece si el formulario va directamente sobre el fondo. Desde el rediseño, los campos usan su propio color hundido (`AppPalette.field`).
+- La matrícula entra con `String.fromEnvironment`: toda APK (depuración o release) se compila con `--dart-define-from-file=.env`, o la app falla con `API_NOT_CONFIGURED`.
+- Detener una tarea en segundo plano no detiene Gradle: antes de volver a compilar, comprobar que no quede un proceso de compilación; dos compilaciones a la vez fallan con `!zip.isFile()`.
+- El lanzador de Android guarda los iconos en caché: tras instalar un icono nuevo hay que ejecutar `adb shell am force-stop com.google.android.apps.nexuslauncher`. El cajón de apps del emulador se abre con `adb shell input keyevent 284`.
+- Para dar a todos los botones un degradado o un relieve desde el tema se usa `ButtonStyle.backgroundBuilder`. Un botón concreto vuelve al fondo normal con `backgroundBuilder: (context, states, child) => child!`.
+- Para revisar el modo oscuro en el emulador se usa `adb shell cmd uimode night yes` (`no` para volver al claro). La app cambia sin reiniciarse.
+- Antes de subir más commits a una rama con PR, comprobar que el PR siga abierto (`gh pr view <n> --json state`). El PR #16 se fusionó con su primer commit, y los tres siguientes tuvieron que ir en el PR #17.
+- Las contraseñas de `key.properties` no se pegan en PowerShell línea a línea (cada línea se ejecuta como un comando). Se escriben con un script que las pide con `Read-Host -AsSecureString` y se comprueban con `keytool -list` antes de compilar.

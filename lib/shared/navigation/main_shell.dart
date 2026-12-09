@@ -1,169 +1,189 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../features/auth/application/auth_controller.dart';
-import '../../features/auth/application/auth_route_guard.dart';
-import '../../features/auth/presentation/widgets/logout_confirmation.dart';
-import '../../features/location/presentation/location_routes.dart';
-import '../../features/videos/presentation/video_routes.dart';
-import '../widgets/empty_state_view.dart';
+import '../../app/app_theme.dart';
+import '../../features/clientes/presentation/screens/clientes_list_screen.dart';
+import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/invoices/presentation/screens/invoice_list_screen.dart';
+import '../../features/products/presentation/screens/products_list_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
 
-class MainShell extends ConsumerStatefulWidget {
+/// Pantalla principal con las cinco pestañas de la aplicación.
+///
+/// - Dashboard (DASH-001): resumen, gráfico y accesos al contenido.
+/// - Facturas (HIS-001): «Mis facturas» y «Nueva factura».
+/// - Clientes (CLI-001) y Productos (PRO-001).
+/// - Perfil (PER-001): foto, contenido, herramientas y cuenta.
+class MainShell extends StatefulWidget {
   const MainShell({super.key});
+
   @override
-  ConsumerState<MainShell> createState() => _MainShellState();
+  State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
-  static const _dashboard = 0;
-  static const _facturas = 3;
-  static const _perfil = 4;
-
+class _MainShellState extends State<MainShell> {
   int _indice = 0;
 
   static const _tabs = [
-    (icono: Icons.dashboard_outlined, etiqueta: 'Dashboard'),
-    (icono: Icons.people_outline, etiqueta: 'Clientes'),
-    (icono: Icons.inventory_2_outlined, etiqueta: 'Productos'),
-    (icono: Icons.receipt_long_outlined, etiqueta: 'Facturas'),
-    (icono: Icons.person_outline, etiqueta: 'Perfil'),
+    (
+      icono: Icons.space_dashboard_rounded,
+      etiqueta: 'Dashboard',
+      seccion: AppSection.dashboard,
+    ),
+    (
+      icono: Icons.receipt_long_rounded,
+      etiqueta: 'Facturas',
+      seccion: AppSection.invoices,
+    ),
+    (
+      icono: Icons.groups_rounded,
+      etiqueta: 'Clientes',
+      seccion: AppSection.clients,
+    ),
+    (
+      icono: Icons.inventory_2_rounded,
+      etiqueta: 'Productos',
+      seccion: AppSection.products,
+    ),
+    (
+      icono: Icons.person_rounded,
+      etiqueta: 'Perfil',
+      seccion: AppSection.profile,
+    ),
   ];
 
-  Future<void> _cerrarSesion() async {
-    if (!await confirmLogout(context)) return;
-
-    // AuthRouteGuard redirige al login cuando la sesión deja de estar activa.
-    await ref.read(authControllerProvider.notifier).logout();
-  }
+  Widget _page(int index) => switch (index) {
+    0 => const DashboardScreen(),
+    1 => const InvoiceListScreen(),
+    2 => const ClientesListScreen(),
+    3 => const ProductsListScreen(),
+    _ => const ProfileScreen(),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final tab = _tabs[_indice];
-
-    // PROVISIONAL hasta PER-001 (Charleny): la pestaña Perfil solo muestra la
-    // cuenta activa y da acceso al cambio de contraseña (AUTH-003) y al
-    // logout. PER-001 puede mover estas acciones a su pantalla usando
-    // `context.push(AuthRoutes.accountPassword)` y `confirmLogout`.
-    final correo = ref.watch(
-      authControllerProvider.select((state) => state.user?.correo),
-    );
-
-    // Fondo claro: iconos oscuros en la barra de estado. Sin esto se hereda
-    // el estilo claro de las pantallas de autenticación (cabecera oscura).
+    final p = AppPalette.of(context);
+    // Los iconos de la barra de estado siguen el modo claro u oscuro; sin
+    // esto se hereda el estilo de las pantallas de autenticación.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: p.overlayStyle,
       child: Scaffold(
-        body: SafeArea(
-          child: _indice == _perfil
-              ? _PerfilProvisional(
-                  icono: tab.icono,
-                  correo: correo,
-                  onCambiarClave: () =>
-                      context.push(AuthRoutes.accountPassword),
-                  onCerrarSesion: _cerrarSesion,
-                )
-              : _indice == _dashboard
-              // PROVISIONAL hasta DASH-001 (Esteban): acceso a los videos
-              // (COM-002). El menú de contenido (noticias, videos, foro) se
-              // acordará con COM-001 y COM-003 (Charleny).
-              ? EmptyStateView(
-                  icono: tab.icono,
-                  mensaje: '${tab.etiqueta} — próximamente',
-                  textoAccion: 'Ver videos de facturación',
-                  onAccion: () => context.push(VideoRoutes.catalog),
-                )
-              : _indice == _facturas
-              // PROVISIONAL hasta FAC-001 (Esteban): comprobación del permiso
-              // y del GPS (FAC-002). La tarjeta de ubicación pasará al
-              // formulario de la factura.
-              ? EmptyStateView(
-                  icono: tab.icono,
-                  mensaje: '${tab.etiqueta} — próximamente',
-                  textoAccion: 'Comprobar ubicación (GPS)',
-                  onAccion: () => context.push(LocationRoutes.check),
-                )
-              : EmptyStateView(
-                  icono: tab.icono,
-                  mensaje: '${tab.etiqueta} — próximamente',
-                ),
-        ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _indice,
-          onTap: (i) => setState(() => _indice = i),
-          items: [
-            for (final t in _tabs)
-              BottomNavigationBarItem(icon: Icon(t.icono), label: t.etiqueta),
-          ],
+        body: SafeArea(bottom: false, child: _page(_indice)),
+        bottomNavigationBar: _SoftNavBar(
+          current: _indice,
+          onSelect: (i) => setState(() => _indice = i),
         ),
       ),
     );
   }
 }
 
-/// Pestaña Perfil provisional (ver comentario en [MainShell]).
-class _PerfilProvisional extends StatelessWidget {
-  final IconData icono;
-  final String? correo;
-  final VoidCallback onCambiarClave;
-  final VoidCallback onCerrarSesion;
+/// Barra inferior: cada pestaña con su color; la activa se eleva en un
+/// cuadro con el degradado principal, un poco inclinado.
+class _SoftNavBar extends StatelessWidget {
+  final int current;
+  final ValueChanged<int> onSelect;
 
-  const _PerfilProvisional({
-    required this.icono,
-    required this.correo,
-    required this.onCambiarClave,
-    required this.onCerrarSesion,
+  const _SoftNavBar({required this.current, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Container(
+      padding: EdgeInsets.only(top: 6, bottom: bottomInset + 6),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        boxShadow: [
+          BoxShadow(
+            color: p.shadowDark.withValues(alpha: p.isDark ? 0.9 : 0.6),
+            offset: const Offset(0, -6),
+            blurRadius: 24,
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          for (final (i, t) in _MainShellState._tabs.indexed)
+            Expanded(
+              child: _NavItem(
+                icon: t.icono,
+                label: t.etiqueta,
+                color: t.seccion.color,
+                selected: i == current,
+                onTap: () => onSelect(i),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final p = AppPalette.of(context);
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
+    final tile = AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      width: 46,
+      height: 46,
+      transform: selected
+          ? (Matrix4.identity()
+              ..translateByDouble(0, -8, 0, 1)
+              ..rotateZ(-0.12))
+          : Matrix4.identity(),
+      transformAlignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        gradient: selected ? AppColors.primaryGradient : null,
+        border: selected
+            ? Border.all(color: Colors.white.withValues(alpha: 0.4))
+            : null,
+        boxShadow: selected ? p.glow : null,
+      ),
+      child: Icon(icon, size: 24, color: selected ? Colors.white : color),
+    );
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 36,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(
-                icono,
-                size: 56,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              const SizedBox(height: 12),
-              if (correo != null) ...[
-                Text(
-                  'Sesión iniciada como',
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium,
-                ),
-                Text(
-                  correo!,
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-              ],
+              tile,
               Text(
-                'Perfil — próximamente',
-                textAlign: TextAlign.center,
-                style: textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 20),
-              OutlinedButton.icon(
-                onPressed: onCambiarClave,
-                icon: const Icon(Icons.lock_reset_rounded),
-                label: const Text('Cambiar contraseña'),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: onCerrarSesion,
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Cerrar sesión'),
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? p.text : p.muted,
+                ),
               ),
             ],
           ),
